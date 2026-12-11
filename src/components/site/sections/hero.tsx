@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronDown, Search, Star } from "lucide-react";
+import { ArrowRight, ChevronDown, LogIn, Star } from "lucide-react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { Photo } from "../photo";
 import { useScroller } from "../scroller-context";
@@ -191,13 +191,13 @@ export function Hero() {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_75%_80%_at_0%_100%,rgba(255,255,255,0.4),transparent_72%)]" />
         <div className="hero-veil absolute inset-0 bg-[#fdfefb]" />
 
-        {/* muesca con esquinas curvas hacia adentro en la esquina superior derecha; el buscador queda sobre el blanco, fuera de la foto */}
+        {/* muesca con esquinas curvas hacia adentro en la esquina superior derecha; el login queda sobre el blanco, fuera de la foto */}
         <div className="absolute right-0 top-0 z-10 grid size-14 place-items-center rounded-bl-[20px] bg-[#fdfefb]">
           <button
-            aria-label="Buscar"
+            aria-label="Iniciar sesión"
             className="grid size-10 place-items-center rounded-2xl border border-ink/10 bg-white text-ink/60 transition-colors hover:bg-ink/5"
           >
-            <Search className="size-[18px]" strokeWidth={2} />
+            <LogIn className="size-[18px]" strokeWidth={2} />
           </button>
         </div>
         {/* muesca central tipo isla: queda detrás de los links del menú (centrada igual que ellos) */}

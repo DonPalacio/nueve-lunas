@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Search } from "lucide-react";
+import { LogIn } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { useScroller } from "./scroller-context";
@@ -84,13 +84,13 @@ export function Nav() {
           </li>
         ))}
       </ul>
-      {/* en la portada el buscador vive en la muesca del hero */}
+      {/* en la portada el login vive en la muesca del hero */}
       {pathname !== "/" && (
         <button
-          aria-label="Buscar"
+          aria-label="Iniciar sesión"
           className="nav-item pointer-events-auto absolute right-[22px] top-[26px] grid size-[38px] place-items-center rounded-full bg-white shadow-sm"
         >
-          <Search className="size-4" />
+          <LogIn className="size-4" />
         </button>
       )}
     </nav>
