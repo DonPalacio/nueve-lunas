@@ -1,22 +1,23 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, HeartHandshake, MessagesSquare, Brain, Users, Sprout, type LucideIcon } from "lucide-react";
+import { ChevronLeft, ChevronRight, HeartHandshake, Baby, Briefcase, Brain, Users, Sprout, type LucideIcon } from "lucide-react";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { useScroller } from "../scroller-context";
 
 const cards: { title: string; text: string; icon: LucideIcon; bg: string }[] = [
-  { title: "Terapia personalizada", text: "Procesos individuales y a tu medida, con profesionales que se adaptan a lo que necesitas y a lo que estás viviendo.", icon: Brain, bg: "bg-butter" },
-  { title: "Apoyo familiar", text: "Acompañamos a madres, padres e hijos para fortalecer los vínculos y construir espacios de diálogo y confianza.", icon: Users, bg: "bg-butter" },
-  { title: "Grupos de contención", text: "Espacios grupales guiados donde compartir, escuchar y sanar en comunidad junto a otras personas.", icon: MessagesSquare, bg: "bg-butter" },
-  { title: "Primera infancia", text: "Programas de crianza y desarrollo emocional para niñas y niños en sus primeros años de vida.", icon: Sprout, bg: "bg-butter" },
-  { title: "Salud mental comunitaria", text: "Talleres, charlas y jornadas abiertas que llevan el cuidado emocional a barrios, escuelas y organizaciones.", icon: HeartHandshake, bg: "bg-butter" },
+  { title: "Psicología individual", text: "Para la ansiedad, el estrés, la tristeza, el duelo o ese momento en que ya no puedes con todo.", icon: Brain, bg: "bg-butter" },
+  { title: "Curso psicoprofiláctico", text: "Prepárate para el parto y la llegada de tu bebé, con menos dudas y más calma.", icon: Baby, bg: "bg-butter" },
+  { title: "Pareja y familia", text: "Aprendan a hablarse sin hacerse daño y a llegar a acuerdos.", icon: Users, bg: "bg-butter" },
+  { title: "Crianza", text: "Psicología infantil, de la adolescencia y asesorías en crianza.", icon: Sprout, bg: "bg-butter" },
+  { title: "Bienestar para empresas", text: "Cuida a tu equipo con espacios de escucha, talleres, encuentros y primeros auxilios psicológicos.", icon: Briefcase, bg: "bg-butter" },
+  { title: "Comunidad", text: "Actividades de salud mental para alcaldías, gobernaciones e instituciones.", icon: HeartHandshake, bg: "bg-butter" },
 ];
 
 const N = cards.length;
 const FLY_Y = 460;
 /** Inclinación de cada tarjeta cuando está al frente (la primera entra recta, las demás ladeadas). */
-const TILT = [0, -9, -12, -13, -10];
+const TILT = [0, -9, -12, -13, -10, -11];
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const stackRot = (i: number, d: number) => (i % 2 ? 1 : -1) * (2 + d * 1.2);
 
@@ -87,7 +88,7 @@ export function Solutions() {
   };
 
   return (
-    <section ref={root} className="relative" style={{ height: "calc(var(--frame-h) * 4)" }}>
+    <section ref={root} className="relative" style={{ height: "calc(var(--frame-h) * 5)" }}>
       <div className="sticky top-0 overflow-hidden" style={{ height: "var(--frame-h)" }}>
         <h2 className="sol-title absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[58%] whitespace-nowrap text-[clamp(40px,6.6vw,96px)] font-medium uppercase leading-none tracking-tight text-[#e4e6e2]">
           Nuestros servicios

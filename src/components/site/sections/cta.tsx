@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef } from "react";
-import { Download } from "lucide-react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { Photo } from "../photo";
 import { useScroller } from "../scroller-context";
@@ -42,22 +41,16 @@ export function Cta() {
 
   return (
     <section ref={root} id="contacto" className="px-[18px] pb-24 pt-10">
-      <div className="relative h-[380px] overflow-hidden rounded-[22px] md:h-[420px]">
-        <Photo src="/images/living.jpg" alt="Sesión de acompañamiento" position="50% 40%" sizes="100vw" className="cta-img absolute inset-0" />
+      <div className="relative h-[380px] overflow-hidden rounded-[22px] md:h-[600px]">
+        <Photo src="/images/cta-team-group.jpg" alt="Grupo de ocho personas sonrientes sentadas en unas escalinatas; dos sostienen flores" position="50% 32%" sizes="100vw" className="cta-img absolute inset-0" />
         <div className="cta-card absolute bottom-4 left-4 max-w-[520px] rounded-[22px] bg-white p-6 shadow-sm">
           <h2 className="text-[clamp(26px,2.9vw,36px)] font-normal leading-[1.12] tracking-tight">
-            <WordReveal text="¿Lista para dar el primer paso hacia tu bienestar?" start="top 60%" end="top 30%" />
+            <WordReveal text="Tu bienestar tiene un lugar" start="top 60%" end="top 30%" />
           </h2>
           <div className="mt-5 flex items-center gap-2.5">
-            <a href="#" className="cta-btn rounded-full bg-ink px-4 py-2.5 text-[12px] text-white">
-              Escríbenos
+            <a href="https://wa.me/573013191254" target="_blank" rel="noopener noreferrer" className="cta-btn rounded-full bg-ink px-4 py-2.5 text-[12px] text-white">
+              Hablar con Nueve Lunas
             </a>
-            <a href="#" className="cta-btn rounded-full bg-sage px-4 py-2.5 text-[12px]">
-              Descargar folleto
-            </a>
-            <span className="cta-btn grid size-[35px] place-items-center rounded-full bg-sage">
-              <Download className="size-3.5" strokeWidth={1.5} />
-            </span>
           </div>
         </div>
       </div>

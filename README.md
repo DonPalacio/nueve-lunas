@@ -12,21 +12,21 @@ Este es el sitio web de la fundación **Nueve Lunas**, una fundación de salud m
 - **Three.js** (con React Three Fiber y Drei) ya instalado, para cuando quiera meter escenas 3D
 - **Motion** también instalado, por si lo necesito
 - **Manrope** como tipografía
-- **Node.js 22** para correr todo
+- **Bun** para instalar dependencias y correr todo
 
 ## Cómo correrlo
 
-Para correrlo necesito tener instalado **Node.js 20 o superior**. Yo uso la versión 22. Puedo ver cuál tengo con `node -v`.
+Para correrlo necesito tener instalado [Bun](https://bun.sh). Puedo ver qué versión tengo con `bun --version`.
 
 ```bash
-npm install
-npm run dev
+bun install
+bun run dev
 ```
 
 Después lo abro en [http://localhost:3000](http://localhost:3000). Si ese puerto ya lo tengo ocupado con otro proyecto, uso otro:
 
 ```bash
-npm run dev -- -p 3002
+bun run dev -p 3002
 ```
 
 Mientras lo tengo corriendo, los cambios se ven al instante cada vez que guardo un archivo.
@@ -34,8 +34,8 @@ Mientras lo tengo corriendo, los cambios se ven al instante cada vez que guardo 
 Antes de subir algo, reviso que todo esté bien con estos dos comandos:
 
 ```bash
-npx tsc --noEmit
-npx eslint src
+bun x tsc --noEmit
+bun x eslint src
 ```
 
 ## Cómo está organizado

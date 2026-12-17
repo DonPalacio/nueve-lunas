@@ -10,9 +10,9 @@ import { WordReveal } from "../word-reveal";
 const PAINT = "#dbe4f3";
 
 const items = [
-  "Terapia individual", "Orientación familiar", "Acompañamiento en duelo",
-  "Atención en crisis", "Terapia de pareja", "Talleres para escuelas",
-  "Evaluación psicológica", "Grupos de apoyo", "Atención virtual y presencial",
+  "Terapia individual", "Terapia de pareja", "Orientación familiar",
+  "Evaluación psicológica", "Curso psicoprofiláctico", "Programas para empresas",
+  "Primeros auxilios psicológicos", "Estrategias comunitarias",
 ];
 
 export function Checklist() {

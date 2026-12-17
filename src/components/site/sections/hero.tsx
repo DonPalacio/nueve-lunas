@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { getImageProps } from "next/image";
 import { ArrowRight, ChevronDown, LogIn, Star } from "lucide-react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { Photo } from "../photo";
@@ -11,18 +12,17 @@ import { AnimatedTooltip, type TooltipPerson } from "../animated-tooltip";
 type Segment = { words: string[]; brush?: 0 | 1 | 2; after?: string };
 
 const segments: Segment[] = [
-  { words: ["Un", "espacio", "seguro,"] },
+  { words: ["Un", "espacio"] },
+  { words: ["seguro"], brush: 0, after: "," },
+  { words: ["profesional"], brush: 2, after: "," },
+  { words: ["humano"], brush: 0 },
+  { words: ["y"] },
   { words: ["sin juicios"], brush: 1, after: "," },
-  { words: ["sin miedos"], brush: 0, after: "," },
-  { words: ["sin presiones"], brush: 2 },
-  { words: ["para", "tu", "mente", "y", "corazón"] },
+  { words: ["para", "avanzar", "con", "calma", "y", "seguridad."] },
 ];
 
 /** Qué segmentos van en cada línea del titular. */
-const layoutLines = [[0], [1, 2], [3], [4]];
-
-/** Orden en que se escriben: primero "sin miedos", luego "sin juicios" y al final "sin presiones". */
-const ORDER = [0, 2, 1, 3, 4];
+const layoutLines = [[0, 1, 2], [3, 4, 5], [6]];
 
 /** Trazos de pincel irregulares (no son rectángulos) con degradados pastel distintos. */
 const brushes = [
@@ -43,9 +43,10 @@ const brushes = [
   },
 ] as const;
 
-function Brush({ i }: { i: 0 | 1 | 2 }) {
+function Brush({ i, seg }: { i: 0 | 1 | 2; seg: number }) {
   const b = brushes[i];
-  const id = `hero-brush-${i}`;
+  // el id usa el segmento porque un mismo trazo se repite en varias palabras
+  const id = `hero-brush-${seg}`;
   return (
     <svg
       viewBox="0 0 240 64"
@@ -80,6 +81,23 @@ const people: TooltipPerson[] = [
   { id: 5, name: "Valentina P.", designation: "Acompañante", face: "e" },
 ];
 
+/** Segunda foto del hero: versión horizontal en escritorio y tablet, y vertical en móvil. */
+const { props: bench } = getImageProps({
+  src: "/images/hero-bench.jpg",
+  alt: "",
+  width: 2688,
+  height: 1512,
+  // con el marco más alto que ancho la foto se ve mucho más ancha que la pantalla
+  sizes: "(orientation: portrait) 250vw, 110vw",
+});
+const { props: benchMobile } = getImageProps({
+  src: "/images/hero-bench-mobile.jpg",
+  alt: "",
+  width: 1200,
+  height: 2300,
+  sizes: "110vw",
+});
+
 /** Parte una palabra en letras para animarlas una a una. */
 function Letters({ word }: { word: string }) {
   return (
@@ -95,7 +113,6 @@ function Letters({ word }: { word: string }) {
 
 export function Hero() {
   const root = useRef<HTMLElement>(null);
-  const video = useRef<HTMLVideoElement>(null);
   const { scroller, scrollTo } = useScroller();
   // en móvil los avatares van a la mitad de tamaño
   const [compact, setCompact] = useState(false);
@@ -105,11 +122,6 @@ export function Hero() {
     update();
     mq.addEventListener("change", update);
     return () => mq.removeEventListener("change", update);
-  }, []);
-
-  // si la persona pidió menos movimiento, se queda la foto fija
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) video.current?.pause();
   }, []);
 
   useGSAP(
@@ -135,17 +147,17 @@ export function Hero() {
           .from(".hero-cta", { opacity: 0, y: 12, duration: 0.7 }, 3.9)
           .from(".hero-scroll", { opacity: 0, duration: 0.8 }, 4.4);
 
-        // cada frase se escribe letra por letra; las de "sin ..." se pintan con su trazo a la vez que se escriben
-        ORDER.forEach((li, n) => {
-          const at = 0.7 + n * 0.62;
+        // cada frase se escribe letra por letra; las resaltadas se pintan con su trazo a la vez que se escriben
+        segments.forEach((segment, li) => {
+          const at = 0.7 + li * 0.45;
           tl.from(
             `.hero-seg[data-i="${li}"] .hero-char`,
             { opacity: 0, filter: "blur(10px)", duration: 0.5, stagger: 0.03, ease: "power2.out" },
             at,
           );
-          if (segments[li].brush !== undefined) {
+          if (segment.brush !== undefined) {
             // el trazo avanza a la vez que el barrido de letras (misma velocidad, sin esperar a que termine)
-            const chars = segments[li].words[0].length + (segments[li].after?.length ?? 0);
+            const chars = segment.words[0].length + (segment.after?.length ?? 0);
             tl.to(
               `.hero-seg[data-i="${li}"] .hero-brush`,
               { clipPath: "inset(0 0% 0 0)", duration: chars * 0.03 + 0.3, ease: "none" },
@@ -162,28 +174,25 @@ export function Hero() {
   return (
     <section id="inicio" ref={root} className="relative p-5" style={{ height: "var(--frame-h)" }}>
       <div className="relative h-full overflow-hidden rounded-[22px] [border-top-right-radius:0]">
-        {/* la foto queda debajo y como póster: se ve al instante mientras carga el video */}
+        {/* dos fotos que se alternan (6 s cada una, fundido de 1 s); con "reducir movimiento" queda fija la primera */}
         <Photo
-          src="/images/hero.jpg"
-          alt="Mujeres de la comunidad abrazadas al aire libre"
+          src="/images/hero-workshop.jpg"
+          alt="Cuatro mujeres sentadas con los ojos cerrados durante una actividad al aire libre"
           priority
-          sizes="100vw"
-          className="absolute inset-0"
+          // en móvil la foto se ve a lo alto, mucho más ancha que la pantalla
+          sizes="(max-width: 767px) 250vw, 100vw"
+          className="absolute inset-0 origin-[50%_45%] motion-safe:animate-[hero-zoom_12s_linear_-1s_infinite] md:origin-[50%_20%] [&_img]:object-[53%_0%] md:[&_img]:object-[50%_0%]"
         />
-        <video
-          ref={video}
-          className="absolute inset-0 size-full object-cover"
-          poster="/images/hero.jpg"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="auto"
-          aria-hidden
-        >
-          <source src="/videos/hero-mobile.mp4" media="(max-width: 767px)" type="video/mp4" />
-          <source src="/videos/hero.mp4" type="video/mp4" />
-        </video>
+        <div className="absolute inset-0 overflow-hidden opacity-0 motion-safe:animate-[hero-fade_12s_linear_infinite]">
+          <picture className="absolute inset-0 origin-[50%_40%] motion-safe:animate-[hero-zoom_12s_linear_-7s_infinite] md:origin-[50%_100%]">
+            <source media="(max-width: 767px)" srcSet={benchMobile.srcSet} sizes={benchMobile.sizes} />
+            <img
+              {...bench}
+              alt="Dos mujeres conversan sentadas en una banca azul entre árboles; una sostiene una tabla con pinza"
+              className="absolute inset-0 size-full object-cover object-[50%_0%] md:object-[50%_100%]"
+            />
+          </picture>
+        </div>
         {/* vidrio esmerilado: desenfoca la foto solo detrás del texto y se desvanece hacia los bordes */}
         <div className="absolute inset-0 bg-white/20 backdrop-blur-2xl backdrop-saturate-50 [mask-image:radial-gradient(ellipse_72%_66%_at_14%_80%,#000_30%,transparent_82%)]" />
         <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/30 to-transparent" />
@@ -271,12 +280,16 @@ export function Hero() {
                       {brush !== undefined ? (
                         <>
                           <span className="relative inline-block px-0.5">
-                            <Brush i={brush} />
+                            <Brush i={brush} seg={id} />
                             <span className="relative">
                               <Letters word={words[0]} />
                             </span>
                           </span>
-                          {after && <Letters word={after} />}
+                          {after && (
+                            <span className="relative">
+                              <Letters word={after} />
+                            </span>
+                          )}
                         </>
                       ) : (
                         words.map((w) => (
@@ -294,10 +307,12 @@ export function Hero() {
 
           <div className="hero-cta mt-7 flex flex-wrap items-center gap-3">
             <a
-              href="#contacto"
+              href="https://wa.me/573013191254"
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-[13px] text-ink shadow-sm transition-transform hover:scale-[1.03]"
             >
-              Agendar una consulta
+              Agendar mi cita por WhatsApp
               <ArrowRight className="size-3.5" />
             </a>
             <Link

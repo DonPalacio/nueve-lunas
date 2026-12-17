@@ -10,11 +10,10 @@ import { WordReveal } from "../word-reveal";
 const PAINT = "#cfe8b4";
 
 const steps = [
-  { n: "01", title: "Semana 1", text: "Primer contacto y entrevista de acogida" },
-  { n: "02", title: "Semanas 2-3", text: "Evaluación y definición de objetivos terapéuticos" },
-  { n: "03", title: "Semanas 4-5", text: "Inicio del proceso con tu terapeuta" },
-  { n: "04", title: "Semanas 5-7", text: "Seguimiento y ajuste del plan de acompañamiento" },
-  { n: "05", title: "Semanas 6-7", text: "Cierre de etapa y plan de continuidad" },
+  { n: "01", title: "Escríbenos", text: "Cuéntanos por WhatsApp qué necesitas. No tienes que explicarlo perfecto." },
+  { n: "02", title: "Te orientamos", text: "Elegimos contigo el servicio, el profesional y el horario." },
+  { n: "03", title: "Primera sesión", text: "Te escuchamos y definimos juntos los objetivos." },
+  { n: "04", title: "Tu proceso", text: "Avanzas a tu ritmo, con seguimiento." },
 ];
 
 export function Timeline() {
@@ -98,21 +97,19 @@ export function Timeline() {
         </h2>
         <p className="flex items-start gap-2 text-[13px] leading-tight">
           <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-ink" />
-          Empieza hoy,
-          <br />
-          transforma tu mañana
+          El primer paso es un mensaje.
         </p>
         <div className="flex items-center gap-2">
           <span className="grid size-[34px] place-items-center rounded-full bg-sage">
             <Phone className="size-3.5" strokeWidth={1.5} />
           </span>
-          <a href="#contacto" className="rounded-full bg-sage px-5 py-2.5 text-[13px]">
+          <a href="https://wa.me/573013191254" target="_blank" rel="noopener noreferrer" className="rounded-full bg-sage px-5 py-2.5 text-[13px]">
             Contáctanos
           </a>
         </div>
       </div>
 
-      <ol className="mt-[70px] grid grid-cols-2 gap-y-12 md:grid-cols-5">
+      <ol className="mt-[70px] grid grid-cols-2 gap-y-12 md:grid-cols-4">
         {steps.map((s, i) => (
           <li key={s.n} className="tl-step">
             <div className="flex items-center">

@@ -1,24 +1,64 @@
 "use client";
 
 import { useRef } from "react";
-import { ArrowUpRight, ClipboardPlus, Globe, HandHeart, TrendingUp, Timer, FileText, LayoutGrid } from "lucide-react";
+import {
+  ArrowRight,
+  Baby,
+  Briefcase,
+  CircleHelp,
+  ClipboardPlus,
+  FileText,
+  HandHeart,
+  LayoutGrid,
+  Lock,
+  ShieldCheck,
+  TrendingUp,
+  Users,
+} from "lucide-react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { Photo } from "../photo";
 import { useScroller } from "../scroller-context";
 import { WordReveal } from "../word-reveal";
 
-const cards = [
-  { title: "Terapia individual", src: "/images/therapy-session.jpg", pos: "50% 40%" },
-  { title: "Terapia familiar", src: "/images/stacking-hands.jpg", pos: "50% 50%" },
-  { title: "Programas comunitarios", src: "/images/outdoor-booth.jpg", pos: "50% 40%" },
-];
+const WHATSAPP = "https://wa.me/573013191254";
 
-const bullets = [
-  { icon: Globe, text: "Atención en toda la región" },
-  { icon: FileText, text: "Profesionales colegiados" },
-  { icon: LayoutGrid, text: "Enfoques para cada etapa de vida" },
-  { icon: Timer, text: "Primera cita en menos de 72 horas" },
-  { icon: HandHeart, text: "Continuidad y seguimiento del cuidado" },
+const cards = [
+  {
+    title: "Para ti",
+    src: "/images/outreach-route-guidance.jpg",
+    pos: "50% 18%",
+    alt: "Una funcionaria de Marsella le explica a una mujer mayor una hoja con la ruta de atención a víctimas de violencia",
+    cta: "Agendar cita",
+    bullets: [
+      { icon: Lock, text: "Escucha confidencial" },
+      { icon: FileText, text: "Profesionales en psicología" },
+      { icon: HandHeart, text: "Seguimiento de tu proceso" },
+    ],
+  },
+  {
+    title: "Para tu maternidad",
+    src: "/images/maternity-course-faces.jpg",
+    pos: "50% 40%",
+    alt: "Dos mujeres embarazadas ríen durante un encuentro de Nueve Lunas; una lleva una flor blanca en el pelo",
+    cta: "Quiero el curso",
+    bullets: [
+      { icon: Users, text: "Para ti y tu pareja" },
+      { icon: CircleHelp, text: "Resuelve dudas" },
+      { icon: Baby, text: "Conecta con tu bebé" },
+    ],
+  },
+  {
+    title: "Para tu empresa",
+    src: "/images/company-team-workshop.jpg",
+    pos: "50% 16%",
+    alt: "Un facilitador dirige un taller con trabajadores de una empresa sentados alrededor de una mesa",
+    cta: "Pedir propuesta",
+    bullets: [
+      { icon: LayoutGrid, text: "Plan a la medida" },
+      { icon: Briefcase, text: "En tu empresa" },
+      { icon: ShieldCheck, text: "Informe sin datos personales" },
+    ],
+  },
 ];
 
 export function Enhance() {
@@ -58,13 +98,7 @@ export function Enhance() {
             className={`${i === 0 ? "en-side-l" : i === 1 ? "en-mid relative z-10" : "en-side-r"} rounded-[22px] bg-panel p-4`}
           >
             <div className="relative h-[146px] overflow-hidden rounded-2xl">
-              <Photo src={c.src} position={c.pos} alt={c.title} className="absolute inset-0" />
-              <span className="absolute left-3 top-3 grid size-9 place-items-center rounded-full border border-white/70 text-white">
-                <ArrowUpRight className="size-4" />
-              </span>
-              <span className="absolute right-3 top-3 rounded-lg border border-white/80 px-3 py-1.5 text-[13px] text-white">
-                Servicio
-              </span>
+              <Photo src={c.src} position={c.pos} alt={c.alt ?? c.title} className="absolute inset-0" />
             </div>
             <div className="mt-5 flex items-center justify-between px-1">
               <h3 className="text-[22px] font-normal tracking-tight">{c.title}</h3>
@@ -73,13 +107,22 @@ export function Enhance() {
               </span>
             </div>
             <ul className="mt-4 space-y-3 px-1 pb-2 text-[13px] text-[#8e928c]">
-              {bullets.map(({ icon: Icon, text }) => (
+              {c.bullets.map(({ icon: Icon, text }) => (
                 <li key={text} className="flex items-center gap-2.5">
                   <Icon className="size-4 shrink-0 text-ink/70" strokeWidth={1.3} />
                   {text}
                 </li>
               ))}
             </ul>
+            <a
+              href={WHATSAPP}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 flex items-center justify-center gap-2 rounded-full bg-[#3b3d39] px-6 py-3 text-[13px] text-white transition-transform hover:scale-[1.04]"
+            >
+              {c.cta}
+              <ArrowRight className="size-3.5" />
+            </a>
           </article>
         ))}
       </div>

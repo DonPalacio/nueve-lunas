@@ -8,19 +8,17 @@ Marketing site for the fundación "Nueve Lunas" (mental/physical health). Single
 
 ## Commands
 
-Node 22 (README says 20+). On this machine Node is not global: it lives in `.tools/` (git-ignored via `.git/info/exclude`, installed with fnm). Prepend it to PATH first:
-
-```powershell
-$env:PATH = "$PWD\.tools\fnm-data\node-versions\v22.23.4\installation;" + $env:PATH
-```
+This machine uses [Bun](https://bun.sh) (installed globally; Node and npm are not on PATH).
 
 ```bash
-npm install
-npm run dev            # http://localhost:3000 (use `-- -p 3002` if busy)
-npm run build          # production build; also type-checks
-npx tsc --noEmit       # type check
-npx eslint src         # lint (`npm run lint` runs plain `eslint`)
+bun install
+bun run dev            # http://localhost:3000 (use `-p 3002` if busy)
+bun run build          # production build; also type-checks
+bun x tsc --noEmit     # type check
+bun x eslint src       # lint (`bun run lint` runs plain `eslint`)
 ```
+
+The lockfile is `bun.lock`; do not recreate `package-lock.json`. Ask before adding dependencies. If `tsc` reports missing routes from `.next/types` after switching branches, run `bun run build` first.
 
 There is no test suite.
 

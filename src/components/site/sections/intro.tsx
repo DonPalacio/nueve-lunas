@@ -1,51 +1,50 @@
 "use client";
 
 import { useRef } from "react";
-import { ArrowRight, Brain, HandHeart, HeartHandshake, HeartPulse, Sprout, type LucideIcon } from "lucide-react";
+import { ArrowRight, BadgeCheck, Brain, HandHeart, HeartHandshake, HeartPulse, Route, Sprout, Users, type LucideIcon } from "lucide-react";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { Photo } from "../photo";
-import { FaceCrop } from "../face-crop";
 import { useScroller } from "../scroller-context";
 
-type Pill = { icon?: LucideIcon; bg: string; face?: "a" | "b" | "c" | "d" | "e" };
+type Pill = { icon: LucideIcon; bg: string };
 type Token = string | Pill;
 
 const pills: Pill[] = [
   { icon: HeartPulse, bg: "bg-sage" },
   { icon: Brain, bg: "bg-butter" },
   { icon: HandHeart, bg: "bg-mint" },
-  { bg: "bg-periwinkle", face: "b" },
+  { icon: Users, bg: "bg-periwinkle" },
 ];
 
 const tokens: Token[] = [
-  "Estamos", "transformando", "el", "cuidado", "de", "la", "salud", "mental",
+  "Eso", "que", "sientes", "y", "piensas", "aquí", "tiene", "un", "lugar.",
   pills[0],
-  "al", "acercar", "acompañamiento", "profesional", pills[1],
-  "a", "tu", "comunidad", "a", "través", "de", "nuestra", "red", "de",
-  "terapeutas", pills[2], "y", "programas", "de", "contención", "emocional.", pills[3],
+  "Te", "escuchamos", "sin", "juzgarte", pills[1],
+  "y", "encontramos", "una", "solución", "a", "tu", "medida,",
+  pills[2], "para", "ti,", "tu", "familia", "o", "tu", "equipo.", pills[3],
 ];
 
 /** Palabras que quedan en negro al final del texto; el resto queda en gris. */
-const strong = new Set(["salud", "mental", "acompañamiento", "profesional", "terapeutas", "contención", "emocional."]);
+const strong = new Set(["sientes", "piensas", "escuchamos", "solución", "medida,", "familia", "equipo."]);
 
 const cards = [
   {
     key: "flex",
-    title: "Atención flexible",
-    text: "Sesiones presenciales y virtuales que se adaptan a tu ritmo y a tu historia.",
+    title: "Trato humano",
+    text: "Aquí te escuchamos atentamente y a tu ritmo.",
     icon: Sprout,
     bg: "bg-[#e7f3d9]",
   },
-  { key: "cerca", photo: "/images/bench-trees.jpg", pos: "50% 70%", label: "Cercanía y calidez", bg: "bg-butter" },
+  { key: "cerca", photo: "/images/workshop-blindfold-listening.jpg", pos: "90% 30%", alt: "Dos mujeres con antifaces y audífonos; una de ellas apoya las manos junto a su rostro",icon: BadgeCheck, title: "Calidad", text: "Evaluamos constantemente la experiencia de quienes atendemos, para acompañarte cada vez mejor.", bg: "bg-butter" },
   {
     key: "integral",
-    title: "Acompañamiento integral",
-    text: "Terapia individual, familiar y grupal con un mismo equipo que te conoce.",
+    title: "Soluciones a tu medida",
+    text: "No hay dos historias iguales, por eso construimos contigo el plan que necesitas.",
     icon: HeartHandshake,
     bg: "bg-mint",
     swoosh: true,
   },
-  { key: "prof", photo: "/images/therapist-office.jpg", pos: "70% 50%", label: "Profesionales certificados", bg: "bg-periwinkle" },
+  { key: "prof", photo: "/images/workshop-writing-note.jpg", pos: "50% 45%", alt: "Hombre de camiseta turquesa escribiendo en una nota amarilla sobre una mesa",icon: Route, title: "Cada etapa de tu vida", text: "Situaciones personales, embarazo, crianza, pareja, vida laboral.", bg: "bg-periwinkle" },
 ] as const;
 
 /** Cuántas palabras hay antes de cada icono, para sincronizarlo con el recorrido del texto. */
@@ -53,6 +52,9 @@ const wordsBefore = tokens.reduce<number[]>((acc, t, idx) => {
   if (typeof t !== "string") acc.push(tokens.slice(0, idx).filter((x) => typeof x === "string").length);
   return acc;
 }, []);
+
+/** Resaltado tipo marcador para leer el texto sobre las fotos; sigue cada línea en blanco. */
+const marker = "box-decoration-clone rounded-[0.7em_0.25em_0.6em_0.3em] bg-white/70 px-2 py-0.5";
 
 const ROW_GAP = 76;
 const DOT = 46;
@@ -81,12 +83,12 @@ export function Intro() {
         { keyframes: [{ rotate: -22, scale: 1.3, duration: 0.22 }, { rotate: 20, duration: 0.26 }, { rotate: -12, duration: 0.22 }, { rotate: 0, scale: 1, duration: 0.25 }] },
         // mano con corazón: rebota
         { keyframes: [{ y: -10, scale: 1.3, duration: 0.25 }, { y: 0, scale: 1, duration: 0.22 }, { y: -5, duration: 0.2 }, { y: 0, duration: 0.25 }] },
-        // cara: salto pequeño
+        // personas: salto pequeño
         { keyframes: [{ scale: 1.3, rotate: -8, duration: 0.28 }, { scale: 1, rotate: 0, duration: 0.4 }] },
       ];
       const offs: (() => void)[] = [];
       const gestureOf = pillEls.map((pill, i) => {
-        const target = pill.querySelector(".in-pill-icon") ?? pill; // la cara no tiene icono: se anima la píldora
+        const target = pill.querySelector(".in-pill-icon") ?? pill;
         const gesture = gsap.to(target, { keyframes: gestures[i].keyframes, ease: "power2.out", paused: true });
         const hover = () => {
           if (!gesture.isActive()) gesture.restart();
@@ -249,11 +251,7 @@ export function Intro() {
                   key={i}
                   className={`in-pill relative mr-[0.26em] inline-grid size-[46px] translate-y-[0.12em] place-items-center overflow-hidden rounded-full ${t.bg}`}
                 >
-                  {Icon ? (
-                    <Icon className="in-pill-icon size-[22px] origin-center text-ink" strokeWidth={1.4} />
-                  ) : (
-                    <FaceCrop face={t.face!} size={46} zoom={5} />
-                  )}
+                  <Icon className="in-pill-icon size-[22px] origin-center text-ink" strokeWidth={1.4} />
                 </span>
               );
             })}
@@ -268,11 +266,7 @@ export function Intro() {
               key={i}
               className={`in-fly pointer-events-none absolute left-0 top-0 z-10 hidden size-[46px] place-items-center overflow-hidden rounded-full opacity-0 lg:grid ${p.bg}`}
             >
-              {Icon ? (
-                <Icon className="size-[22px] text-ink" strokeWidth={1.4} />
-              ) : (
-                <FaceCrop face={p.face!} size={46} zoom={5} />
-              )}
+              <Icon className="size-[22px] text-ink" strokeWidth={1.4} />
             </span>
           );
         })}
@@ -289,10 +283,20 @@ export function Intro() {
               >
                 {"photo" in c ? (
                   <>
-                    <Photo src={c.photo} position={c.pos} alt={c.label} className="in-photo absolute inset-0" />
-                    <span className="in-inner absolute bottom-3.5 left-3.5 rounded-xl bg-white px-3.5 py-2 text-[15px]">
-                      {c.label}
-                    </span>
+                    <Photo src={c.photo} position={c.pos} alt={c.alt} className="in-photo absolute inset-0" />
+                    <div className="in-inner absolute inset-0 flex flex-col items-start justify-between p-[18px]">
+                      <div>
+                        <span className="grid size-[58px] place-items-center rounded-full bg-white/70">
+                          <c.icon className="size-5" strokeWidth={1.4} />
+                        </span>
+                        <h3 className="mt-[22px] text-[21px] font-medium leading-[1.6] tracking-tight">
+                          <span className={marker}>{c.title}</span>
+                        </h3>
+                      </div>
+                      <p className="max-w-[250px] text-[14px] leading-[1.75]">
+                        <span className={marker}>{c.text}</span>
+                      </p>
+                    </div>
                   </>
                 ) : (
                   <div className="in-inner flex h-full flex-col justify-between p-[18px]">
@@ -316,10 +320,12 @@ export function Intro() {
 
           <div className="in-cta mt-10 flex justify-center">
             <a
-              href="#programas"
+              href="https://wa.me/573013191254"
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-full bg-[#3b3d39] px-6 py-3 text-[13px] text-white transition-transform hover:scale-[1.04]"
             >
-              Conocer todos los beneficios
+              Quiero mi primera cita
               <ArrowRight className="size-3.5" />
             </a>
           </div>

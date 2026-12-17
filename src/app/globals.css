@@ -4,6 +4,19 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* fotos del hero: ciclo de 12 s. El acercamiento dura los 7 s en que la foto se ve (6 s + 1 s de fundido)
+   y vuelve a 1 cuando ya está tapada */
+@keyframes hero-zoom {
+  0% { scale: 1; }
+  58.333%, 100% { scale: 1.08; }
+}
+/* la segunda foto aparece y desaparece sobre la primera */
+@keyframes hero-fade {
+  0%, 41.667% { opacity: 0; }
+  50%, 91.667% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
