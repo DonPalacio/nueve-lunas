@@ -35,7 +35,7 @@ const cards = [
     icon: Sprout,
     bg: "bg-[#e7f3d9]",
   },
-  { key: "cerca", photo: "/images/workshop-blindfold-listening.jpg", pos: "90% 30%", alt: "Dos mujeres con antifaces y audífonos; una de ellas apoya las manos junto a su rostro",icon: BadgeCheck, title: "Calidad", text: "Evaluamos constantemente la experiencia de quienes atendemos, para acompañarte cada vez mejor.", bg: "bg-butter" },
+  { key: "cerca", photo: "/images/workshop-blindfold-listening.webp", pos: "90% 30%", alt: "Dos mujeres con antifaces y audífonos; una de ellas apoya las manos junto a su rostro",icon: BadgeCheck, title: "Calidad", text: "Evaluamos constantemente la experiencia de quienes atendemos, para acompañarte cada vez mejor.", bg: "bg-butter" },
   {
     key: "integral",
     title: "Soluciones a tu medida",
@@ -44,7 +44,7 @@ const cards = [
     bg: "bg-mint",
     swoosh: true,
   },
-  { key: "prof", photo: "/images/workshop-writing-note.jpg", pos: "50% 45%", alt: "Hombre de camiseta turquesa escribiendo en una nota amarilla sobre una mesa",icon: Route, title: "Cada etapa de tu vida", text: "Situaciones personales, embarazo, crianza, pareja, vida laboral.", bg: "bg-periwinkle" },
+  { key: "prof", photo: "/images/workshop-writing-note.webp", pos: "50% 45%", alt: "Hombre de camiseta turquesa escribiendo en una nota amarilla sobre una mesa",icon: Route, title: "Cada etapa de tu vida", text: "Situaciones personales, embarazo, crianza, pareja, vida laboral.", bg: "bg-periwinkle" },
 ] as const;
 
 /** Cuántas palabras hay antes de cada icono, para sincronizarlo con el recorrido del texto. */

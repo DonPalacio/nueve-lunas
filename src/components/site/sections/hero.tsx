@@ -83,7 +83,7 @@ const people: TooltipPerson[] = [
 
 /** Segunda foto del hero: versión horizontal en escritorio y tablet, y vertical en móvil. */
 const { props: bench } = getImageProps({
-  src: "/images/hero-bench.jpg",
+  src: "/images/hero-bench.webp",
   alt: "",
   width: 2688,
   height: 1512,
@@ -91,7 +91,7 @@ const { props: bench } = getImageProps({
   sizes: "(orientation: portrait) 250vw, 110vw",
 });
 const { props: benchMobile } = getImageProps({
-  src: "/images/hero-bench-mobile.jpg",
+  src: "/images/hero-bench-mobile.webp",
   alt: "",
   width: 1200,
   height: 2300,
@@ -176,7 +176,7 @@ export function Hero() {
       <div className="relative h-full overflow-hidden rounded-[22px] [border-top-right-radius:0]">
         {/* dos fotos que se alternan (6 s cada una, fundido de 1 s); con "reducir movimiento" queda fija la primera */}
         <Photo
-          src="/images/hero-workshop.jpg"
+          src="/images/hero-workshop.webp"
           alt="Cuatro mujeres sentadas con los ojos cerrados durante una actividad al aire libre"
           priority
           // en móvil la foto se ve a lo alto, mucho más ancha que la pantalla

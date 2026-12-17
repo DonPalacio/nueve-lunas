@@ -108,7 +108,7 @@ export function Testimonials() {
 
   return (
     <section ref={root} className="relative w-full overflow-hidden bg-ink text-white">
-      <Photo src="/images/bench-trees.jpg" alt="" sizes="100vw" className="tm-bg absolute inset-0" position="50% 40%" />
+      <Photo src="/images/bench-trees.webp" alt="" sizes="100vw" className="tm-bg absolute inset-0" position="50% 40%" />
       <div aria-hidden className="absolute inset-0 bg-ink/80" />
 
       <div className="relative mx-auto max-w-[1180px] px-[18px] py-24 md:px-10">

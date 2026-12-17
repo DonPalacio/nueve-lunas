@@ -140,7 +140,7 @@ export function ContactHero() {
               {/* mascota de ejemplo: generada por IA, reemplazar por una ilustración propia antes de publicar.
                   la imagen ya viene recortada en óvalo parejo (no es una capa separada detrás) */}
               <Image
-                src="/images/mascot-oval-v2.png"
+                src="/images/mascot-oval-v2.webp"
                 alt="Personaje de la fundación saludando"
                 width={132}
                 height={78}

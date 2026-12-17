@@ -42,7 +42,7 @@ export function Cta() {
   return (
     <section ref={root} id="contacto" className="px-[18px] pb-24 pt-10">
       <div className="relative h-[380px] overflow-hidden rounded-[22px] md:h-[600px]">
-        <Photo src="/images/cta-team-group.jpg" alt="Grupo de ocho personas sonrientes sentadas en unas escalinatas; dos sostienen flores" position="50% 32%" sizes="100vw" className="cta-img absolute inset-0" />
+        <Photo src="/images/cta-team-group.webp" alt="Grupo de ocho personas sonrientes sentadas en unas escalinatas; dos sostienen flores" position="50% 32%" sizes="100vw" className="cta-img absolute inset-0" />
         <div className="cta-card absolute bottom-4 left-4 max-w-[520px] rounded-[22px] bg-white p-6 shadow-sm">
           <h2 className="text-[clamp(26px,2.9vw,36px)] font-normal leading-[1.12] tracking-tight">
             <WordReveal text="Tu bienestar tiene un lugar" start="top 60%" end="top 30%" />

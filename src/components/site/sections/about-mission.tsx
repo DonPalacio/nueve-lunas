@@ -46,7 +46,7 @@ export function AboutMission() {
       <div className="mx-auto grid max-w-[1400px] gap-4 rounded-[22px] p-4 md:grid-cols-[0.8fr_1.2fr] md:p-5">
         <div className="ms-media relative min-h-[420px] overflow-hidden rounded-[22px]">
           <Photo
-            src="/images/person-chair.jpg"
+            src="/images/person-chair.webp"
             alt="Terapeuta conversando con una persona durante una sesión"
             sizes="(min-width: 768px) 40vw, 100vw"
             className="ms-img absolute inset-0"

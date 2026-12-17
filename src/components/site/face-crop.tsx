@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 
-const SRC = "/images/bench-trees.jpg";
+const SRC = "/images/bench-trees.webp";
 const RATIO = 2586 / 2000;
 
 /** Caras de la foto del grupo (posición relativa en la imagen) para usarlas como avatares. */

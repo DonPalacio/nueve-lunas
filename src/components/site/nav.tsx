@@ -56,7 +56,7 @@ export function Nav() {
         className="nav-item pointer-events-auto relative -ml-1 mt-3 block h-[44px] w-[194px] transition-transform hover:scale-[1.03]"
       >
         <Image
-          src="/images/logo-blanco-recortado.png"
+          src="/images/logo-blanco-recortado.webp"
           alt="Nueve Lunas"
           width={1920}
           height={436}
@@ -64,7 +64,7 @@ export function Nav() {
           className={`absolute inset-0 h-full w-full object-contain object-left drop-shadow-[0_1px_8px_rgba(0,0,0,0.35)] transition-opacity duration-500 ${overHero ? "opacity-100" : "opacity-0"}`}
         />
         <Image
-          src="/images/logo-full.png"
+          src="/images/logo-full.webp"
           alt=""
           aria-hidden
           width={1920}

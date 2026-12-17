@@ -25,7 +25,7 @@ const WHATSAPP = "https://wa.me/573013191254";
 const cards = [
   {
     title: "Para ti",
-    src: "/images/outreach-route-guidance.jpg",
+    src: "/images/outreach-route-guidance.webp",
     pos: "50% 18%",
     alt: "Una funcionaria de Marsella le explica a una mujer mayor una hoja con la ruta de atención a víctimas de violencia",
     cta: "Agendar cita",
@@ -37,7 +37,7 @@ const cards = [
   },
   {
     title: "Para tu maternidad",
-    src: "/images/maternity-course-faces.jpg",
+    src: "/images/maternity-course-faces.webp",
     pos: "50% 40%",
     alt: "Dos mujeres embarazadas ríen durante un encuentro de Nueve Lunas; una lleva una flor blanca en el pelo",
     cta: "Quiero el curso",
@@ -49,7 +49,7 @@ const cards = [
   },
   {
     title: "Para tu empresa",
-    src: "/images/company-team-workshop.jpg",
+    src: "/images/company-team-workshop.webp",
     pos: "50% 16%",
     alt: "Un facilitador dirige un taller con trabajadores de una empresa sentados alrededor de una mesa",
     cta: "Pedir propuesta",

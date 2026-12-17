@@ -54,7 +54,7 @@ export function AboutHero() {
         <div className="relative min-h-[380px] md:min-h-0">
           <div className="ah-media absolute inset-0 overflow-hidden">
             <Photo
-              src="/images/stacking-hands.jpg"
+              src="/images/stacking-hands.webp"
               alt="Manos del equipo de Nueve Lunas unidas en el centro"
               sizes="(min-width: 768px) 45vw, 100vw"
               priority

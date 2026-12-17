@@ -24,7 +24,7 @@ const items: Item[] = [
     text: "Conoce los planes de acompañamiento y cómo reservarlos.",
     video: {
       src: "/videos/prenatal-course.mp4",
-      poster: "/images/prenatal-course-poster.jpg",
+      poster: "/images/prenatal-course-poster.webp",
       alt: "Participantes del curso psicoprofiláctico sentados con los ojos cerrados durante un ejercicio",
     },
   },

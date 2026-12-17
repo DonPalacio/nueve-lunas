@@ -45,7 +45,7 @@ export function About() {
     <section ref={root} className="grid w-full bg-mint md:min-h-[520px] md:grid-cols-2">
       <div className="ab-media relative min-h-[320px] overflow-hidden">
         <Photo
-          src="/images/therapist-office.jpg"
+          src="/images/therapist-office.webp"
           alt="Consultorio de Nueve Lunas"
           sizes="(min-width: 768px) 50vw, 100vw"
           className="ab-img absolute inset-0"
