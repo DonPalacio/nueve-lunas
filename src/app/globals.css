@@ -17,6 +17,14 @@
   100% { opacity: 0; }
 }
 
+/* punto del ratoncito de "Desliza": baja, se desvanece y vuelve a empezar */
+@keyframes scroll-dot {
+  0% { transform: translateY(0); opacity: 0; }
+  15% { opacity: 1; }
+  70% { transform: translateY(9px); opacity: 0; }
+  100% { transform: translateY(9px); opacity: 0; }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -143,13 +151,23 @@
   body {
     @apply text-foreground;
     min-height: 100svh;
-    background: linear-gradient(120deg, #e9e6cf 0%, #dfe3cb 45%, #d3dfc9 100%);
+    /* tonos claros del azul del logo (#0080a5), los mismos de Contacto */
+    background: linear-gradient(120deg, #e6f2f6 0%, #d9ecf2 45%, #cde5ee 100%);
     background-attachment: fixed;
   }
   :root {
-    --frame-x: 1.5vw;
-    --frame-y: 2.5vh;
+    --frame-x: 12px;
+    --frame-y: 12px;
     --frame-h: calc(100svh - 2 * var(--frame-y));
+    /* ancho de la isla blanca del hero detrás de los enlaces del menú; Nav lo ajusta al ancho real de los enlaces */
+    --nav-island-w: 480px;
+  }
+  /* en celular el marco va parejo por los cuatro lados */
+  @media (max-width: 767px) {
+    :root {
+      --frame-x: 6px;
+      --frame-y: 6px;
+    }
   }
   .no-scrollbar {
     scrollbar-width: none;

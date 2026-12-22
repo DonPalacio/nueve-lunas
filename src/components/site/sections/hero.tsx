@@ -3,74 +3,22 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { getImageProps } from "next/image";
-import { ArrowRight, ChevronDown, LogIn, Star } from "lucide-react";
+import { ArrowRight, ChevronDown, LogIn, Plus, Star } from "lucide-react";
+import { NAV_STYLE } from "../nav-style";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { Photo } from "../photo";
 import { useScroller } from "../scroller-context";
 import { AnimatedTooltip, type TooltipPerson } from "../animated-tooltip";
+import { Brush, type BrushVariant } from "../brush";
 
-type Segment = { words: string[]; brush?: 0 | 1 | 2; after?: string };
+type Token = { t: string; brush?: BrushVariant };
 
-const segments: Segment[] = [
-  { words: ["Un", "espacio"] },
-  { words: ["seguro"], brush: 0, after: "," },
-  { words: ["profesional"], brush: 2, after: "," },
-  { words: ["humano"], brush: 0 },
-  { words: ["y"] },
-  { words: ["sin juicios"], brush: 1, after: "," },
-  { words: ["para", "avanzar", "con", "calma", "y", "seguridad."] },
+/** Titular (texto del cliente, no cambiarlo), una fila por línea; las palabras clave llevan un pincelazo. */
+const lines: Token[][] = [
+  [{ t: "Un" }, { t: "espacio" }, { t: "seguro,", brush: 0 }, { t: "profesional,", brush: 2 }],
+  [{ t: "humano", brush: 0 }, { t: "y" }, { t: "sin juicios,", brush: 1 }],
+  [{ t: "para" }, { t: "avanzar" }, { t: "con" }, { t: "calma" }, { t: "y" }, { t: "seguridad." }],
 ];
-
-/** Qué segmentos van en cada línea del titular. */
-const layoutLines = [[0, 1, 2], [3, 4, 5], [6]];
-
-/** Trazos de pincel irregulares (no son rectángulos) con degradados pastel distintos. */
-const brushes = [
-  {
-    d: "M8 14 C26 4 58 9 96 6 C138 3 190 7 228 12 C238 18 236 30 231 38 C236 46 230 54 218 57 C170 61 120 55 82 59 C48 62 20 58 9 50 C2 42 5 34 9 28 C4 22 4 18 8 14Z",
-    stops: ["#bfe3f5", "#d6d2f4", "#f6d3e6"],
-    rotate: -1.4,
-  },
-  {
-    d: "M5 20 C20 8 48 7 80 9 C124 11 170 3 214 8 C232 10 239 22 235 32 C233 42 238 50 226 55 C190 63 140 56 100 58 C62 60 30 62 14 54 C4 46 9 38 5 30 C3 26 4 23 5 20Z",
-    stops: ["#cdeeb8", "#f4efb4", "#bfe9d9"],
-    rotate: 1,
-  },
-  {
-    d: "M10 10 C40 3 84 8 118 5 C160 2 200 9 226 13 C236 22 232 31 236 40 C232 50 220 56 200 58 C158 62 118 54 80 58 C44 62 18 56 8 47 C1 38 8 30 4 22 C3 16 6 12 10 10Z",
-    stops: ["#fbd5bd", "#f8cadf", "#dccdf5"],
-    rotate: -0.8,
-  },
-] as const;
-
-function Brush({ i, seg }: { i: 0 | 1 | 2; seg: number }) {
-  const b = brushes[i];
-  // el id usa el segmento porque un mismo trazo se repite en varias palabras
-  const id = `hero-brush-${seg}`;
-  return (
-    <svg
-      viewBox="0 0 240 64"
-      preserveAspectRatio="none"
-      aria-hidden
-      className="hero-brush pointer-events-none absolute -left-4 -top-1 h-[calc(100%+0.5rem)] w-[calc(100%+2.25rem)] opacity-90"
-      style={{ clipPath: "inset(0 100% 0 0)", transform: `rotate(${b.rotate}deg)` }}
-    >
-      <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="1" y2="0.35">
-          <stop offset="0" stopColor={b.stops[0]} />
-          <stop offset="0.5" stopColor={b.stops[1]} />
-          <stop offset="1" stopColor={b.stops[2]} />
-        </linearGradient>
-      </defs>
-      <path d={b.d} fill={`url(#${id})`} />
-      {/* vetas de pincel seco para que no se vea como un bloque plano */}
-      <g stroke="#fff" strokeLinecap="round" fill="none" opacity="0.4">
-        <path d="M14 22 C60 14 120 27 224 19" strokeWidth="2" vectorEffect="non-scaling-stroke" />
-        <path d="M18 44 C70 38 140 51 220 41" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
-      </g>
-    </svg>
-  );
-}
 
 /** Nombres y roles de ejemplo para la etiqueta; cámbialos por los reales. El zoom de la cara del medio es mayor porque sale más lejos en la foto. */
 const people: TooltipPerson[] = [
@@ -98,15 +46,21 @@ const { props: benchMobile } = getImageProps({
   sizes: "110vw",
 });
 
-/** Parte una palabra en letras para animarlas una a una. */
-function Letters({ word }: { word: string }) {
+/**
+ * Palabra dentro de una máscara: sube desde abajo al entrar, como los títulos de las demás secciones.
+ * Las palabras clave llevan un pincelazo pastel con el texto oscuro encima, para que se lean sobre el trazo claro.
+ */
+function Word({ t, brush, id }: Token & { id: string }) {
   return (
-    <span className="inline-block whitespace-nowrap">
-      {word.split("").map((c, i) => (
-        <span key={i} className="hero-char inline-block whitespace-pre">
-          {c}
+    <span className="-mb-[0.14em] mr-[0.22em] inline-block overflow-hidden whitespace-nowrap pb-[0.14em] align-bottom">
+      {brush !== undefined ? (
+        <span className="hero-word relative inline-block px-[0.16em] text-ink [text-shadow:none]">
+          <Brush variant={brush} id={id} className="hero-brush" />
+          <span className="relative">{t}</span>
         </span>
-      ))}
+      ) : (
+        <span className="hero-word inline-block">{t}</span>
+      )}
     </span>
   );
 }
@@ -114,10 +68,10 @@ function Letters({ word }: { word: string }) {
 export function Hero() {
   const root = useRef<HTMLElement>(null);
   const { scroller, scrollTo } = useScroller();
-  // en móvil los avatares van a la mitad de tamaño
+  // en móvil y tablet los avatares van a la mitad de tamaño
   const [compact, setCompact] = useState(false);
   useEffect(() => {
-    const mq = window.matchMedia("(max-width: 767px)");
+    const mq = window.matchMedia("(max-width: 1023px)");
     const update = () => setCompact(mq.matches);
     update();
     mq.addEventListener("change", update);
@@ -127,10 +81,9 @@ export function Hero() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      // con "reducir movimiento" todo se muestra ya terminado, sin escritura ni trazos animados
+      // con "reducir movimiento" todo se muestra ya terminado
       mm.add("(prefers-reduced-motion: reduce)", () => {
         gsap.set(".hero-veil", { opacity: 0 });
-        gsap.set(".hero-brush", { clipPath: "inset(0 0% 0 0)" });
       });
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
@@ -143,28 +96,14 @@ export function Hero() {
             { scale: 1, opacity: 1, x: 0, duration: 1, ease: "back.out(1.4)" },
             0.5,
           )
-          .from(".hero-trust", { opacity: 0, x: -10, duration: 0.6 }, 1.5)
-          .from(".hero-cta", { opacity: 0, y: 12, duration: 0.7 }, 3.9)
-          .from(".hero-scroll", { opacity: 0, duration: 0.8 }, 4.4);
-
-        // cada frase se escribe letra por letra; las resaltadas se pintan con su trazo a la vez que se escriben
-        segments.forEach((segment, li) => {
-          const at = 0.7 + li * 0.45;
-          tl.from(
-            `.hero-seg[data-i="${li}"] .hero-char`,
-            { opacity: 0, filter: "blur(10px)", duration: 0.5, stagger: 0.03, ease: "power2.out" },
-            at,
-          );
-          if (segment.brush !== undefined) {
-            // el trazo avanza a la vez que el barrido de letras (misma velocidad, sin esperar a que termine)
-            const chars = segment.words[0].length + (segment.after?.length ?? 0);
-            tl.to(
-              `.hero-seg[data-i="${li}"] .hero-brush`,
-              { clipPath: "inset(0 0% 0 0)", duration: chars * 0.03 + 0.3, ease: "none" },
-              at + 0.04,
-            );
-          }
-        });
+          .from(".hero-eyebrow", { opacity: 0, y: 10, duration: 0.6 }, 0.45)
+          // las palabras del titular suben una tras otra desde su máscara
+          .from(".hero-word", { yPercent: 110, duration: 0.9, stagger: 0.045, ease: "power4.out" }, 0.6)
+          // los pincelazos de las palabras clave se pintan de izquierda a derecha cuando ya subieron
+          .from(".hero-brush", { clipPath: "inset(0 100% 0 0)", duration: 0.6, stagger: 0.12, ease: "power2.inOut" }, 1.05)
+          .from(".hero-trust", { opacity: 0, x: -10, duration: 0.6 }, 1.3)
+          .from(".hero-cta", { opacity: 0, y: 12, duration: 0.7 }, 1.35)
+          .from(".hero-scroll", { opacity: 0, duration: 0.8 }, 1.8);
       });
       return () => mm.revert();
     },
@@ -172,8 +111,8 @@ export function Hero() {
   );
 
   return (
-    <section id="inicio" ref={root} className="relative p-5" style={{ height: "var(--frame-h)" }}>
-      <div className="relative h-full overflow-hidden rounded-[22px] [border-top-right-radius:0]">
+    <section id="inicio" ref={root} className="relative p-2 lg:p-3" style={{ height: "var(--frame-h)" }}>
+      <div className={`relative h-full overflow-hidden rounded-[22px] ${NAV_STYLE === "notch" ? "[border-top-right-radius:0]" : ""}`}>
         {/* dos fotos que se alternan (6 s cada una, fundido de 1 s); con "reducir movimiento" queda fija la primera */}
         <Photo
           src="/images/hero-workshop.webp"
@@ -194,43 +133,43 @@ export function Hero() {
           </picture>
         </div>
         {/* vidrio esmerilado: desenfoca la foto solo detrás del texto y se desvanece hacia los bordes */}
-        <div className="absolute inset-0 bg-white/20 backdrop-blur-2xl backdrop-saturate-50 [mask-image:radial-gradient(ellipse_72%_66%_at_14%_80%,#000_30%,transparent_82%)]" />
+        {/* además de desenfocar, oscurece un poco la foto detrás del titular para que el texto blanco se lea */}
+        <div className="absolute inset-0 backdrop-blur-lg backdrop-brightness-[0.78] backdrop-contrast-[0.9] [mask-image:radial-gradient(ellipse_70%_62%_at_12%_84%,#000_22%,transparent_78%)]" />
         <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/30 to-transparent" />
-        {/* luz suave desde la esquina del titular para que el texto oscuro se lea sobre cualquier fotograma */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_75%_80%_at_0%_100%,rgba(255,255,255,0.4),transparent_72%)]" />
+        {/* sombra suave desde la esquina del titular para que el texto blanco se lea sobre cualquier fotograma */}
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_75%_80%_at_0%_100%,rgba(0,0,0,0.32),transparent_70%)]" />
         <div className="hero-veil absolute inset-0 bg-[#fdfefb]" />
 
-        {/* muesca con esquinas curvas hacia adentro en la esquina superior derecha; el login queda sobre el blanco, fuera de la foto */}
+        {NAV_STYLE === "notch" && (
+          <>
+        {/* muesca con esquinas curvas hacia adentro en la esquina superior derecha: en escritorio lleva el login y,
+            por debajo de lg, el botón hamburguesa del Nav cae justo encima */}
         <div className="absolute right-0 top-0 z-10 grid size-14 place-items-center rounded-bl-[20px] bg-[#fdfefb]">
           <button
             aria-label="Iniciar sesión"
-            className="grid size-10 place-items-center rounded-2xl border border-ink/10 bg-white text-ink/60 transition-colors hover:bg-ink/5"
+            className="hidden size-10 place-items-center rounded-2xl border border-ink/10 bg-white text-ink/60 transition-colors hover:bg-ink/5 lg:grid"
           >
             <LogIn className="size-[18px]" strokeWidth={2} />
           </button>
         </div>
-        {/* muesca central tipo isla: queda detrás de los links del menú (centrada igual que ellos) */}
+        {/* muesca central tipo isla: queda detrás de los links del menú (centrada igual que ellos); solo desde lg.
+            La isla y sus dos esquinas curvas van en un mismo contenedor (una sola posición, sin translate) y las
+            esquinas se meten 1px debajo de la isla: así ningún redondeo de subpíxel deja ver una línea de la foto. */}
         <div
           aria-hidden
-          className="absolute top-0 z-10 hidden h-[52px] w-[500px] -translate-x-1/2 rounded-b-[20px] bg-[#fdfefb] md:block"
-          style={{ left: "calc(50% - 40px)" }}
-        />
-        <div
-          aria-hidden
-          className="absolute top-0 z-10 hidden size-5 md:block"
-          style={{
-            left: "calc(50% - 40px - 250px - 20px)",
-            background: "radial-gradient(circle at 0 100%, transparent 20px, #fdfefb 20.5px)",
-          }}
-        />
-        <div
-          aria-hidden
-          className="absolute top-0 z-10 hidden size-5 md:block"
-          style={{
-            left: "calc(50% - 40px + 250px)",
-            background: "radial-gradient(circle at 100% 100%, transparent 20px, #fdfefb 20.5px)",
-          }}
-        />
+          className="absolute top-0 z-10 hidden h-[52px] w-[var(--nav-island-w)] lg:block"
+          style={{ left: "calc(50% - var(--nav-island-w) / 2)" }}
+        >
+          <div className="absolute inset-0 rounded-b-[20px] bg-[#fdfefb]" />
+          <div
+            className="absolute -left-5 top-0 h-5 w-[21px]"
+            style={{ background: "radial-gradient(circle at 0 100%, transparent 20px, #fdfefb 20.5px)" }}
+          />
+          <div
+            className="absolute -right-5 top-0 h-5 w-[21px]"
+            style={{ background: "radial-gradient(circle at 100% 100%, transparent 20px, #fdfefb 20.5px)" }}
+          />
+        </div>
         <div
           aria-hidden
           className="absolute right-14 top-0 z-10 size-5"
@@ -241,83 +180,111 @@ export function Hero() {
           className="absolute right-0 top-14 z-10 size-5"
           style={{ background: "radial-gradient(circle at 0 100%, transparent 20px, #fdfefb 20.5px)" }}
         />
+          </>
+        )}
 
         {/* prueba social abajo a la derecha: equilibra el texto de la izquierda */}
-        <div className="hero-trust absolute bottom-[52px] right-[50px] rounded-[22px] bg-white/55 p-4 text-ink backdrop-blur-md max-md:grid max-md:grid-cols-[auto_auto] max-md:items-center max-md:gap-x-2.5 max-md:bottom-auto max-md:left-6 max-md:right-auto max-md:top-[104px]">
-          <div className="flex items-center">
-            <AnimatedTooltip items={people} size={compact ? 26 : 52} />
-          </div>
-          <p className="mt-3 text-[13px] font-medium max-md:order-3 max-md:col-span-2 max-md:mt-2"><span className="max-md:hidden">Acompañados por </span>+2 mil personas</p>
-          {/* calificación de ejemplo: reemplazar por datos reales antes de publicar */}
-          <div className="mt-1.5 flex items-center gap-1.5 max-md:mt-0">
-            <div className="flex gap-0.5" aria-hidden>
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Star key={i} className="size-3.5 fill-[#f5b72e] text-[#f5b72e]" strokeWidth={1.5} />
-              ))}
+        {/* mismo lenguaje que "Desliza": cápsula de vidrio con borde blanco fino y piezas blancas adentro.
+            Calificación y cifra de ejemplo: reemplazar por datos reales antes de publicar. */}
+        <div
+          className={`hero-trust absolute z-10 border border-white/45 bg-white/15 text-white shadow-[0_18px_40px_-18px_rgba(0,0,0,0.5)] backdrop-blur-xl ${
+            compact ? "left-4 top-[72px] rounded-full p-1" : "bottom-8 right-[92px] w-[318px] rounded-[26px] p-1.5"
+          }`}
+        >
+          {compact ? (
+            <div className="flex items-center gap-2.5 rounded-full border border-white/25 bg-white/15 py-1 pl-1 pr-3.5">
+              <div className="flex items-center">
+                <AnimatedTooltip items={people} size={26} />
+              </div>
+              <p className="text-[12px] leading-none">
+                <span className="font-semibold">+2 mil</span> <span className="text-white/75">personas</span>
+              </p>
+              <span className="h-3.5 w-px bg-white/30" aria-hidden />
+              <p className="flex items-center gap-1 text-[12px] font-semibold leading-none">
+                <Star className="size-3 fill-[#f5b72e] text-[#f5b72e]" strokeWidth={1.5} aria-hidden />
+                4.9
+              </p>
             </div>
-            <span className="text-[12px] text-ink/70 max-md:hidden">4.9 · Opiniones de la comunidad</span>
-          </div>
+          ) : (
+            <>
+              <div className="flex items-center gap-3 rounded-[20px] border border-white/25 bg-white/15 px-3.5 py-3">
+                <div className="flex items-center">
+                  <AnimatedTooltip items={people} size={30} />
+                  <span
+                    className="relative z-0 grid size-[30px] place-items-center rounded-full border-2 border-white/40 bg-[#0080a5] text-white"
+                    style={{ marginLeft: -9 }}
+                  >
+                    <Plus className="size-3" strokeWidth={3} aria-hidden />
+                  </span>
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[20px] font-semibold leading-none tracking-tight">+2.000</p>
+                  <p className="mt-1 text-[11px] font-medium leading-tight text-white/75">personas acompañadas</p>
+                </div>
+              </div>
+              <div className="mt-1.5 flex items-center justify-between rounded-full border border-white/25 bg-white/15 py-2 pl-3.5 pr-2">
+                <div className="flex items-center gap-2">
+                  <div className="flex gap-0.5" aria-hidden>
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <Star key={i} className="size-3.5 fill-[#f5b72e] text-[#f5b72e]" strokeWidth={1.5} />
+                    ))}
+                  </div>
+                  <span className="text-[13px] font-bold">4.9</span>
+                </div>
+                <span className="whitespace-nowrap rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-medium text-white">Opiniones de la comunidad</span>
+              </div>
+            </>
+          )}
         </div>
 
         <button
           type="button"
           aria-label="Ir a la siguiente sección"
           onClick={() => scrollTo(scroller?.clientHeight ?? window.innerHeight)}
-          className="hero-scroll absolute bottom-5 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-1 text-[11px] uppercase tracking-[0.18em] text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.5)] md:flex"
+          className="hero-scroll group absolute bottom-6 left-1/2 z-10 hidden -translate-x-1/2 items-center gap-2.5 rounded-full border border-white/40 bg-white/15 py-1.5 pl-1.5 pr-4 text-[12px] text-white shadow-[0_8px_24px_-10px_rgba(0,0,0,0.45)] backdrop-blur-md transition-colors duration-300 hover:bg-white/25 xl:flex"
         >
-          Desliza
-          <ChevronDown className="size-4 motion-safe:animate-bounce" />
+          {/* ratoncito con la rueda que baja */}
+          <span className="grid size-8 place-items-center rounded-full bg-white/90 text-ink transition-transform duration-300 group-hover:translate-y-0.5">
+            <span className="relative h-[17px] w-[11px] rounded-full border-[1.5px] border-ink/70">
+              <span className="absolute left-1/2 top-[3px] h-[4px] w-[1.5px] -translate-x-1/2 rounded-full bg-ink/80 motion-safe:animate-[scroll-dot_1.8s_ease-in-out_infinite]" />
+            </span>
+          </span>
+          <span className="font-medium tracking-wide [text-shadow:0_1px_6px_rgba(0,0,0,0.35)]">Desliza</span>
+          <ChevronDown className="-ml-1 size-3.5 opacity-80 transition-transform duration-300 group-hover:translate-y-0.5" />
         </button>
 
-        <div className="absolute bottom-[52px] left-[50px] max-w-[820px] max-md:left-6 max-md:right-6">
-          <h1 className="text-[clamp(26px,3.3vw,42px)] font-medium leading-[1.2] tracking-tight text-ink">
-            {layoutLines.map((ids, row) => (
+        <div className="absolute bottom-8 left-9 max-w-[820px] max-lg:bottom-7 max-lg:left-5 max-lg:right-5 max-sm:bottom-[88px]">
+          {/* etiqueta de vidrio, mismo lenguaje que "Desliza" y la tarjeta de personas */}
+          <span className="hero-eyebrow mb-5 inline-flex items-center gap-2 rounded-full border border-white/45 bg-white/15 py-1.5 pl-2.5 pr-3.5 text-[12px] font-medium text-white shadow-[0_8px_24px_-14px_rgba(0,0,0,0.4)] backdrop-blur-md">
+            <span className="size-1.5 rounded-full bg-white" aria-hidden />
+            IPS Nueve Lunas · Pereira
+          </span>
+
+          <h1 className="text-[clamp(28px,3.4vw,46px)] font-semibold leading-[1.12] tracking-[-0.025em] text-white [text-shadow:0_1px_12px_rgba(0,0,0,0.25)]">
+            {lines.map((tokens, row) => (
               <span key={row} className="block">
-                {ids.map((id) => {
-                  const { words, brush, after } = segments[id];
-                  return (
-                    <span key={id} data-i={id} className="hero-seg mr-[0.28em] inline-block">
-                      {brush !== undefined ? (
-                        <>
-                          <span className="relative inline-block px-0.5">
-                            <Brush i={brush} seg={id} />
-                            <span className="relative">
-                              <Letters word={words[0]} />
-                            </span>
-                          </span>
-                          {after && (
-                            <span className="relative">
-                              <Letters word={after} />
-                            </span>
-                          )}
-                        </>
-                      ) : (
-                        words.map((w) => (
-                          <span key={w} className="mr-[0.28em] inline-block">
-                            <Letters word={w} />
-                          </span>
-                        ))
-                      )}
-                    </span>
-                  );
-                })}
+                {tokens.map((tok, i) => (
+                  <Word key={i} {...tok} id={`hero-brush-${row}-${i}`} />
+                ))}
               </span>
             ))}
           </h1>
 
-          <div className="hero-cta mt-7 flex flex-wrap items-center gap-3">
+          <div className="hero-cta mt-7 flex flex-nowrap items-center gap-2 max-[380px]:gap-1.5 sm:gap-3">
             <a
               href="https://wa.me/573013191254"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-[13px] text-ink shadow-sm transition-transform hover:scale-[1.03]"
+              className="group inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-white/45 bg-white/15 pl-4 pr-1.5 text-[12.5px] max-[380px]:gap-1.5 max-[380px]:pl-3 max-[380px]:text-[12px] sm:gap-2.5 sm:pl-5 sm:text-[13px] font-medium text-white shadow-[0_8px_24px_-14px_rgba(0,0,0,0.4)] backdrop-blur-md transition-[scale,background-color] hover:scale-[1.03] hover:bg-white/25"
             >
-              Agendar mi cita por WhatsApp
-              <ArrowRight className="size-3.5" />
+              Agendar mi cita
+              <span className="grid size-8 place-items-center rounded-full bg-white text-[#0080a5] transition-transform duration-300 group-hover:translate-x-0.5">
+                <ArrowRight className="size-3.5" />
+              </span>
             </a>
             <Link
               href="/services"
-              className="inline-flex items-center rounded-full border border-ink/25 bg-white/20 px-5 py-3 text-[13px] text-ink backdrop-blur-md transition-colors hover:bg-white/50"
+              className="inline-flex h-11 shrink-0 items-center whitespace-nowrap rounded-full border border-white/45 bg-white/15 px-4 text-[12.5px] max-[380px]:px-3 max-[380px]:text-[12px] sm:px-5 sm:text-[13px] font-medium text-white shadow-[0_8px_24px_-14px_rgba(0,0,0,0.4)] backdrop-blur-md transition-colors hover:bg-white/25"
             >
               Conocer los servicios
             </Link>

@@ -7,7 +7,7 @@ import { WordReveal } from "../word-reveal";
 
 const title = "Nuestra razón de ser";
 const text =
-  "Creemos que cuidar la mente y el cuerpo es la base de una vida plena. Por eso acompañamos a cada persona con cercanía, sin juicios y a su propio ritmo.";
+  "Nadie debería atravesar solo un momento difícil. Por eso acompañamos cada historia con cercanía, sin juicios y con respaldo profesional.";
 
 export function AboutManifesto() {
   const root = useRef<HTMLElement>(null);

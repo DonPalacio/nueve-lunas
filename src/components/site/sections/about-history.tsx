@@ -6,13 +6,42 @@ import { useScroller } from "../scroller-context";
 
 const title = "Nuestra historia";
 
-// Hitos de ejemplo: reemplazar por los reales antes de publicar.
 const steps = [
-  { year: "2024", title: "Nace Nueve Lunas", text: "Abrimos con un pequeño equipo de psicólogos y una idea clara: cuidar de cerca" },
-  { year: "2024", title: "Primeras terapias", text: "Empezamos a atender a personas y familias, en consultorio y en línea" },
-  { year: "2025", title: "Programas comunitarios", text: "Llevamos talleres y jornadas de bienestar a escuelas y comunidades" },
-  { year: "2026", title: "Un equipo de 12", text: "Crecemos con profesionales de distintas especialidades" },
-  { year: "Hoy", title: "Lo que viene", text: "Más programas, más alianzas y más personas acompañadas" },
+  {
+    year: "2012",
+    title: "Nace una idea",
+    text: "Luis Hernando Ceballos Cano y Luz Elena Ospina Suárez dan vida a Nueve Lunas, inspirados en su experiencia como padres y en la necesidad de acompañar emocionalmente a las familias durante la gestación y los primeros años de vida. Se adecúa la primera sede en el barrio Corales de Pereira.",
+  },
+  {
+    year: "2013",
+    title: "Abrimos nuestras puertas",
+    text: "Obtenemos la habilitación de servicios y la licencia de funcionamiento. Iniciamos labores en Corales con atención psicológica clínica, estimulación adecuada y cursos psicoprofilácticos. Comenzamos con 2 profesionales de atención.",
+  },
+  {
+    year: "2014",
+    title: "Ampliamos nuestro alcance",
+    text: "Nos trasladamos al barrio Pinares y establecemos convenios con medicinas prepagadas como AXA Colpatria, Seguros Bolívar y Allianz.",
+  },
+  {
+    year: "2015",
+    title: "Crecemos para acompañar más familias",
+    text: "Iniciamos nuestro contrato de aporte con el ICBF para brindar atención psicológica especializada. Nuestro equipo crece a 9 profesionales de atención.",
+  },
+  {
+    year: "2018",
+    title: "Una nueva sede, nuevos sueños",
+    text: "Llegamos a nuestra sede actual, ubicada en el barrio Los Alpes de Pereira, para continuar creciendo y fortaleciendo nuestros servicios.",
+  },
+  {
+    year: "2019",
+    title: "Creamos alianzas estratégicas",
+    text: "Nos consolidamos como aliados de organizaciones como Empresa de Energía de Pereira, Liceo Taller San Miguel, COATS Cadena, Papeles Nacionales y Nicole S.A.S.",
+  },
+  {
+    year: "2026",
+    title: "Seguimos creciendo",
+    text: "Consolidamos un equipo de 13 profesionales de atención, 6 administrativos y 3 asesores externos. Fortalecemos nuestro direccionamiento estratégico para proyectar nuestro compromiso con la salud mental, física y el bienestar de las familias.",
+  },
 ];
 
 /**
@@ -78,7 +107,7 @@ export function AboutHistory() {
 
       <div className="hs-list relative mx-auto mt-6 max-w-[980px] pb-10 md:mt-10">
         {steps.map((s) => (
-          <div key={s.title} className="hs-step flex justify-start pt-10 first:pt-8 md:gap-10 md:pt-28 md:first:pt-16">
+          <div key={s.year}className="hs-step flex justify-start pt-10 first:pt-8 md:gap-10 md:pt-28 md:first:pt-16">
             <div className="sticky top-32 z-10 flex max-w-xs flex-col items-center self-start md:w-full md:flex-row lg:max-w-sm">
               <div className="hs-ring absolute left-3 grid size-10 place-items-center rounded-full bg-[#f1f5ee]">
                 <div className="hs-dot size-4 rounded-full border border-[#d4dbd0] bg-white" />

@@ -9,15 +9,16 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
-  title: "Fundación Nueve Lunas",
+  title: "IPS Nueve Lunas",
   description:
-    "Fundación de psicología: acompañamiento emocional, programas comunitarios y red de profesionales.",
+    "IPS de psicología en Pereira: acompañamiento emocional, programas comunitarios y red de profesionales.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es" className={`${manrope.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">
+      {/* Browser extensions (e.g. ColorZilla's cz-shortcut-listen) inject attributes on <body>. */}
+      <body className="min-h-full flex flex-col" suppressHydrationWarning>
         <SiteFrame>{children}</SiteFrame>
       </body>
     </html>

@@ -15,7 +15,7 @@ const cards: { title: string; text: string; icon: LucideIcon; bg: string }[] = [
   },
   {
     title: "Visión",
-    text: "Ser una fundación de referencia en bienestar emocional, donde pedir ayuda sea algo natural y cada comunidad cuente con un espacio seguro para sanar y crecer.",
+    text: "Ser una IPS de referencia en bienestar emocional, donde pedir ayuda sea algo natural y cada comunidad cuente con un espacio seguro para sanar y crecer.",
     icon: Eye,
     bg: "bg-[#e0e0e0]",
   },

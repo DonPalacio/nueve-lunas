@@ -57,7 +57,7 @@ export function AnimatedTooltip({ items, size = 56 }: { items: TooltipPerson[]; 
           </AnimatePresence>
           <div
             onMouseMove={onMove}
-            className="overflow-hidden rounded-full border-2 border-white transition duration-500 group-hover:scale-105"
+            className="overflow-hidden rounded-full border-2 border-white/40 transition duration-500 group-hover:scale-105"
             style={{ width: size, height: size }}
           >
             <FaceCrop face={p.face} size={size - 4} zoom={p.zoom} />

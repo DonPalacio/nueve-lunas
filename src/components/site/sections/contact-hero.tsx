@@ -6,7 +6,7 @@ import { ArrowUpRight, Mail, MessageCircle, Phone, type LucideIcon } from "lucid
 import { gsap, useGSAP } from "@/lib/gsap";
 
 const title = "Hablemos";
-const lede = "de lo que estás viviendo";
+const lede = "El primer paso es el más importante";
 
 const channels: { icon: LucideIcon; label: string; value: string; href: string }[] = [
   { icon: Phone, label: "Llamar", value: "+52 55 1234 5678", href: "tel:+525512345678" },
@@ -24,7 +24,7 @@ const ARC_MARGIN_X = 90;
 const ARC_BASE_Y = 268;
 const ARC_LIFT = 150;
 const MOON_R = 58;
-const ARC_GOLD = "#f5b82e";
+const ARC_COLOR = "#0080a5"; // azul del logo
 const ARC_OPACITY = 0.13;
 
 const moonArc = Array.from({ length: MOON_COUNT }, (_, i) => {
@@ -98,7 +98,7 @@ export function ContactHero() {
 
   return (
     <section ref={root}>
-      <div className="relative overflow-hidden bg-gradient-to-b from-[#f2efe0] from-55% to-white px-6 pt-[184px] pb-20 md:px-16 md:pt-[216px] md:pb-28">
+      <div className="relative overflow-hidden bg-gradient-to-b from-[#e0eff4] from-55% to-white px-6 pt-[184px] pb-20 md:px-16 md:pt-[216px] md:pb-28">
         <svg
           viewBox={`0 0 ${ARC_VB_W} ${ARC_VB_H}`}
           preserveAspectRatio="xMidYMax meet"
@@ -121,7 +121,7 @@ export function ContactHero() {
               cx={m.cx}
               cy={m.cy}
               r={MOON_R}
-              fill={ARC_GOLD}
+              fill={ARC_COLOR}
               fillOpacity={ARC_OPACITY}
               mask={`url(#cxh-arc-mask-${i})`}
             />
@@ -135,13 +135,13 @@ export function ContactHero() {
               <div
                 aria-hidden
                 className="cxh-orb-glow pointer-events-none absolute -inset-3 -z-10 rounded-full blur-xl md:-inset-4"
-                style={{ background: "radial-gradient(circle, rgba(245,184,46,0.35), rgba(157,182,224,0.3) 55%, transparent 75%)" }}
+                style={{ background: "radial-gradient(circle, rgba(0,128,165,0.3), rgba(157,182,224,0.3) 55%, transparent 75%)" }}
               />
               {/* mascota de ejemplo: generada por IA, reemplazar por una ilustración propia antes de publicar.
                   la imagen ya viene recortada en óvalo parejo (no es una capa separada detrás) */}
               <Image
                 src="/images/mascot-oval-v2.webp"
-                alt="Personaje de la fundación saludando"
+                alt="Personaje de Nueve Lunas saludando"
                 width={132}
                 height={78}
                 priority

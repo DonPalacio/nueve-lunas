@@ -25,3 +25,7 @@ Descarga: `https://unsplash.com/photos/<ID>/download?force=true&w=2000`
 `maternity-course-faces.webp`: material entregado por la empresa (no es de Unsplash). Recorte horizontal de la foto vertical (caras), sin metadatos.
 
 `cta-team-group.webp`: material entregado por la empresa (no es de Unsplash).
+
+## Logos de aliados (`allies/`)
+
+Tomados de los sitios oficiales de cada organización (magnetron.com.co, papelesnacionales.com.co, icbf.gov.co, utp.edu.co, comfamiliar.com). UTP y Comfamiliar son provisionales para ver el diseño: quitarlos antes de publicar si no son aliados reales.

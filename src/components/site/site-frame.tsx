@@ -7,6 +7,7 @@ import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { ScrollerContext } from "./scroller-context";
 import { Nav } from "./nav";
 import { Footer } from "./footer";
+import { WhatsAppButton } from "./whatsapp-button";
 
 /**
  * Tarjeta blanca redondeada que contiene toda la página. El scroll ocurre
@@ -44,6 +45,19 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
     if (lenisRef.current) lenisRef.current.scrollTo(0, { immediate: true });
     else scroller?.scrollTo({ top: 0 });
     ScrollTrigger.refresh();
+
+    // si el enlace trae un ancla (p. ej. /about#equipo), bajar hasta esa sección dentro del marco
+    const hash = decodeURIComponent(window.location.hash.slice(1));
+    if (!hash || !scroller) return;
+    const t = setTimeout(() => {
+      const target = document.getElementById(hash);
+      if (!target) return;
+      ScrollTrigger.refresh();
+      const y = target.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - 24;
+      if (lenisRef.current) lenisRef.current.scrollTo(y, { duration: 1.4 });
+      else scroller.scrollTo({ top: y, behavior: "smooth" });
+    }, 450);
+    return () => clearTimeout(t);
   }, [pathname, scroller]);
 
   const scrollTo = useCallback(
@@ -71,7 +85,7 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
   return (
     <ScrollerContext.Provider value={{ scroller, scrollTo, stop, start, glideTo }}>
       <main
-        className="fixed overflow-hidden rounded-[28px] bg-[#fdfefb] shadow-[0_30px_80px_-40px_rgba(60,80,40,0.35)]"
+        className="fixed overflow-hidden rounded-[28px] bg-[#fdfefb] shadow-[0_30px_80px_-40px_rgba(0,70,95,0.3)]"
         style={{
           left: "var(--frame-x)",
           right: "var(--frame-x)",
@@ -90,6 +104,7 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
             <Footer />
           </div>
         </div>
+        <WhatsAppButton />
       </main>
     </ScrollerContext.Provider>
   );

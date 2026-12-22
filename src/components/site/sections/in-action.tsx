@@ -1,8 +1,7 @@
 "use client";
 
-import { useRef } from "react";
-import { Dialog } from "@base-ui/react/dialog";
-import { ArrowRight, ClipboardList, CircleHelp, Play, Video, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, ClipboardList, CircleHelp, Maximize2, Pause, Play, Video, Volume2, VolumeX, X } from "lucide-react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { lockedSequence } from "../locked-sequence";
 import { Photo } from "../photo";
@@ -16,9 +15,26 @@ type Item = {
   video?: { src: string; poster: string; alt: string };
 };
 
+// Videos provisionales en las dos primeras tarjetas (son los del hero): reemplazar por los reales antes de publicar.
 const items: Item[] = [
-  { title: "Tu primera sesión:\nqué pasa y qué puedes esperar.", text: "Te contamos cómo es el primer encuentro con la fundación." },
-  { title: "Agendar es fácil:\ndel WhatsApp a tu cita.", text: "Mira cómo agendas y gestionas tus sesiones paso a paso." },
+  {
+    title: "Tu primera sesión:\nqué pasa y qué puedes esperar.",
+    text: "Te contamos cómo es el primer encuentro con Nueve Lunas.",
+    video: {
+      src: "/videos/hero.mp4",
+      poster: "/images/therapy-session.webp",
+      alt: "Sesión de acompañamiento psicológico en Nueve Lunas",
+    },
+  },
+  {
+    title: "Agendar es fácil:\ndel WhatsApp a tu cita.",
+    text: "Mira cómo agendas y gestionas tus sesiones paso a paso.",
+    video: {
+      src: "/videos/hero-mobile.mp4",
+      poster: "/images/counseling.webp",
+      alt: "Profesional de Nueve Lunas conversando con una persona durante una consulta",
+    },
+  },
   {
     title: "Esperando a tu bebé:\nasí se vive el curso psicoprofiláctico.",
     text: "Conoce los planes de acompañamiento y cómo reservarlos.",
@@ -56,26 +72,214 @@ function PlayBadge() {
   );
 }
 
-/** Botón de reproducir + ventana con el video; el <video> solo existe mientras está abierta. */
-function VideoPlayer({ title, src }: { title: string; src: string }) {
+const glassBtn =
+  "grid size-8 shrink-0 cursor-pointer place-items-center rounded-full text-white transition-colors hover:bg-white/20";
+
+function formatTime(s: number) {
+  if (!Number.isFinite(s)) return "0:00";
+  const m = Math.floor(s / 60);
+  return `${m}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+}
+
+type Mode = "idle" | "preview" | "playing";
+
+/**
+ * Tarjeta con video que se reproduce ahí mismo, sin modal:
+ * - al pasar el mouse corre una vista previa en silencio;
+ * - al darle play suena, se ocultan título y trazo, y aparece una barra de controles de vidrio;
+ * - la X (o el final del video) la devuelve a su estado inicial.
+ * El <video> solo se monta al pasar el mouse o al reproducir, así que el archivo no se descarga antes.
+ */
+function VideoCard({ item, swirl }: { item: Item & { video: NonNullable<Item["video"]> }; swirl: string }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [mode, setMode] = useState<Mode>("idle");
+  const [paused, setPaused] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const [time, setTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const playing = mode === "playing";
+
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (mode === "preview") {
+      v.muted = true;
+      v.loop = true;
+      v.play().catch(() => {});
+    } else if (mode === "playing") {
+      v.loop = false;
+      v.muted = muted;
+      v.currentTime = 0;
+      // si el navegador bloquea el sonido, arranca en silencio y el botón de sonido queda listo para activarlo
+      v.play().catch(() => {
+        v.muted = true;
+        setMuted(true);
+        v.play().catch(() => {});
+      });
+    }
+    // muted se aplica aparte (toggleMute); aquí solo importa el cambio de modo
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode]);
+
+  // en pantalla completa se usan los controles nativos del navegador
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    const onFs = () => (v.controls = document.fullscreenElement === v);
+    document.addEventListener("fullscreenchange", onFs);
+    return () => document.removeEventListener("fullscreenchange", onFs);
+  }, [mode]);
+
+  const start = () => {
+    setPaused(false);
+    setTime(0);
+    setMode("playing");
+  };
+  const close = () => {
+    videoRef.current?.pause();
+    setMode("idle");
+  };
+  const togglePlay = () => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (v.paused) v.play().catch(() => {});
+    else v.pause();
+  };
+  const toggleMute = () => {
+    const v = videoRef.current;
+    if (!v) return;
+    v.muted = !v.muted;
+    setMuted(v.muted);
+  };
+  const seek = (e: React.MouseEvent<HTMLDivElement>) => {
+    const v = videoRef.current;
+    if (!v || !duration) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    v.currentTime = Math.min(Math.max((e.clientX - r.left) / r.width, 0), 1) * duration;
+  };
+
   return (
-    <Dialog.Root>
-      <Dialog.Trigger aria-label={`Reproducir video: ${title}`} className={`${playClass} cursor-pointer`}>
-        <PlayIcon />
-      </Dialog.Trigger>
-      <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-50 bg-ink/70 backdrop-blur-sm" />
-        <Dialog.Popup className="fixed left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2 rounded-[22px] bg-[#fdfefb] p-3">
-          <Dialog.Title className="sr-only">{title}</Dialog.Title>
-          <div className="mb-3 flex justify-end">
-            <Dialog.Close aria-label="Cerrar video" className="grid size-9 cursor-pointer place-items-center rounded-full bg-panel">
-              <X className="size-4" strokeWidth={1.5} />
-            </Dialog.Close>
+    <article
+      className="ia-card group/card relative h-[304px] overflow-hidden rounded-[22px] bg-ink p-[27px]"
+      onMouseEnter={() => mode === "idle" && setMode("preview")}
+      onMouseLeave={() => mode === "preview" && setMode("idle")}
+    >
+      <Photo
+        src={item.video.poster}
+        alt={item.video.alt}
+        sizes="(min-width: 768px) 33vw, 100vw"
+        className="absolute inset-0 transition-transform duration-700 group-hover/card:scale-[1.04]"
+      />
+      {mode !== "idle" && (
+        <video
+          ref={videoRef}
+          src={item.video.src}
+          playsInline
+          preload="auto"
+          onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
+          onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
+          onPlay={() => setPaused(false)}
+          onPause={() => setPaused(true)}
+          onEnded={() => playing && setMode("idle")}
+          onClick={() => playing && togglePlay()}
+          className={`absolute inset-0 size-full object-cover ${playing ? "cursor-pointer" : ""}`}
+        />
+      )}
+
+      {/* degradado y trazo: se apagan mientras el video suena */}
+      <div
+        aria-hidden
+        className={`absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-panel from-55% to-transparent transition-opacity duration-500 ${playing ? "opacity-0" : ""}`}
+      />
+      <svg
+        viewBox="0 0 352 304"
+        preserveAspectRatio="none"
+        className={`pointer-events-none absolute inset-0 size-full text-periwinkle transition-opacity duration-500 ${playing ? "opacity-0" : ""}`}
+        fill="none"
+      >
+        <path className="ia-swirl" d={swirl} stroke="currentColor" strokeWidth="30" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+      </svg>
+
+      <div className={`relative flex items-start justify-between transition-opacity duration-300 ${playing ? "pointer-events-none opacity-0" : ""}`}>
+        <button type="button" onClick={start} aria-label={`Reproducir video: ${item.title}`} className={`${playClass} cursor-pointer`}>
+          <PlayIcon />
+        </button>
+        <span
+          className={`rounded-full border border-white/40 bg-ink/30 px-3 py-1 text-[11px] font-medium text-white backdrop-blur-md transition-opacity duration-300 ${
+            mode === "preview" ? "opacity-100" : "opacity-0"
+          }`}
+        >
+          Vista previa
+        </span>
+      </div>
+
+      <div className={`absolute inset-x-[27px] bottom-[26px] transition-opacity duration-300 ${playing ? "pointer-events-none opacity-0" : ""}`}>
+        <h3 className="ia-title whitespace-pre-line text-[19px] leading-[1.15] tracking-tight">{item.title}</h3>
+        <p className="ia-text mt-3 text-[12.5px] leading-snug text-[#8e928c]">{item.text}</p>
+      </div>
+
+      {/* reproduciendo: cerrar arriba y barra de controles de vidrio abajo */}
+      {playing && (
+        <>
+          <button
+            type="button"
+            onClick={close}
+            aria-label="Cerrar video"
+            className="absolute right-3 top-3 grid size-9 cursor-pointer place-items-center rounded-full border border-white/40 bg-ink/30 text-white backdrop-blur-md transition-colors hover:bg-ink/50"
+          >
+            <X className="size-4" strokeWidth={1.8} />
+          </button>
+          <div className="absolute inset-x-3 bottom-3 flex items-center gap-1.5 rounded-full border border-white/35 bg-ink/35 py-1 pl-1 pr-1.5 text-white shadow-[0_12px_30px_-12px_rgba(0,0,0,0.6)] backdrop-blur-md">
+            <button
+              type="button"
+              onClick={togglePlay}
+              aria-label={paused ? "Reproducir" : "Pausar"}
+              className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-full bg-white text-ink"
+            >
+              {paused ? <Play className="size-3.5 translate-x-px" strokeWidth={2} /> : <Pause className="size-3.5" strokeWidth={2} />}
+            </button>
+            <span className="w-9 shrink-0 text-center text-[11px] tabular-nums">{formatTime(time)}</span>
+            <div
+              role="slider"
+              aria-label="Progreso del video"
+              aria-valuemin={0}
+              aria-valuemax={Math.round(duration)}
+              aria-valuenow={Math.round(time)}
+              tabIndex={0}
+              onClick={seek}
+              onKeyDown={(e) => {
+                const v = videoRef.current;
+                if (!v) return;
+                if (e.key === "ArrowRight") v.currentTime = Math.min(v.currentTime + 5, duration);
+                if (e.key === "ArrowLeft") v.currentTime = Math.max(v.currentTime - 5, 0);
+              }}
+              className="group/bar relative flex h-6 flex-1 cursor-pointer items-center"
+            >
+              <span className="h-1 w-full overflow-hidden rounded-full bg-white/30">
+                <span className="block h-full rounded-full bg-white" style={{ width: `${duration ? (time / duration) * 100 : 0}%` }} />
+              </span>
+              <span
+                aria-hidden
+                className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white opacity-0 shadow transition-opacity group-hover/bar:opacity-100"
+                style={{ left: `${duration ? (time / duration) * 100 : 0}%` }}
+              />
+            </div>
+            <span className="w-9 shrink-0 text-center text-[11px] tabular-nums text-white/70">{formatTime(duration)}</span>
+            <button type="button" onClick={toggleMute} aria-label={muted ? "Activar sonido" : "Silenciar"} className={glassBtn}>
+              {muted ? <VolumeX className="size-4" strokeWidth={1.8} /> : <Volume2 className="size-4" strokeWidth={1.8} />}
+            </button>
+            <button
+              type="button"
+              onClick={() => videoRef.current?.requestFullscreen?.()}
+              aria-label="Pantalla completa"
+              className={glassBtn}
+            >
+              <Maximize2 className="size-4" strokeWidth={1.8} />
+            </button>
           </div>
-          <video src={src} controls autoPlay playsInline className="block aspect-[9/16] h-[min(75svh,720px)] max-w-[calc(100vw-48px)] rounded-2xl bg-ink object-contain" />
-        </Dialog.Popup>
-      </Dialog.Portal>
-    </Dialog.Root>
+        </>
+      )}
+    </article>
   );
 }
 
@@ -199,26 +403,24 @@ export function InAction() {
       </div>
 
       <div className="mt-12 grid gap-[26px] md:grid-cols-3">
-        {items.map((it, i) => (
-          <article key={it.title} className="ia-card relative h-[304px] overflow-hidden rounded-[22px] bg-panel p-[27px]">
-            {it.video && (
-              <>
-                <Photo src={it.video.poster} alt={it.video.alt} sizes="(min-width: 768px) 33vw, 100vw" className="absolute inset-0" />
-                <div aria-hidden className="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-panel from-55% to-transparent" />
-              </>
-            )}
-            <svg viewBox="0 0 352 304" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 size-full text-periwinkle" fill="none">
-              <path className="ia-swirl" d={swirls[i]} stroke="currentColor" strokeWidth="30" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-            </svg>
-            <div className="relative flex">
-              {it.video ? <VideoPlayer title={it.title} src={it.video.src} /> : <PlayBadge />}
-            </div>
-            <div className="absolute inset-x-[27px] bottom-[26px]">
-              <h3 className="ia-title whitespace-pre-line text-[19px] leading-[1.15] tracking-tight">{it.title}</h3>
-              <p className="ia-text mt-3 text-[12.5px] leading-snug text-[#8e928c]">{it.text}</p>
-            </div>
-          </article>
-        ))}
+        {items.map((it, i) =>
+          it.video ? (
+            <VideoCard key={it.title} item={{ ...it, video: it.video }} swirl={swirls[i]} />
+          ) : (
+            <article key={it.title} className="ia-card relative h-[304px] overflow-hidden rounded-[22px] bg-panel p-[27px]">
+              <svg viewBox="0 0 352 304" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 size-full text-periwinkle" fill="none">
+                <path className="ia-swirl" d={swirls[i]} stroke="currentColor" strokeWidth="30" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+              </svg>
+              <div className="relative flex">
+                <PlayBadge />
+              </div>
+              <div className="absolute inset-x-[27px] bottom-[26px]">
+                <h3 className="ia-title whitespace-pre-line text-[19px] leading-[1.15] tracking-tight">{it.title}</h3>
+                <p className="ia-text mt-3 text-[12.5px] leading-snug text-[#8e928c]">{it.text}</p>
+              </div>
+            </article>
+          ),
+        )}
       </div>
     </section>
   );

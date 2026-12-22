@@ -19,7 +19,7 @@ const channels: Channel[] = [
   },
   {
     name: "Facebook",
-    handle: "Fundación Nueve Lunas",
+    handle: "IPS Nueve Lunas",
     text: "Comunidad, eventos abiertos y transmisiones en vivo de nuestros talleres.",
     icon: MessageSquare,
     bg: "bg-periwinkle",
@@ -35,7 +35,7 @@ const channels: Channel[] = [
   },
   {
     name: "LinkedIn",
-    handle: "Fundación Nueve Lunas",
+    handle: "IPS Nueve Lunas",
     text: "Alianzas, programas corporativos y oportunidades de voluntariado.",
     icon: Handshake,
     bg: "bg-sage",
@@ -70,7 +70,7 @@ export function ContactSocial() {
             <WordReveal text="Síguenos donde prefieras" start="top 85%" end="top 50%" />
           </h2>
           <p className="mt-4 max-w-[440px] text-[15px] leading-snug text-[#6f736d]">
-            Contenido breve sobre salud mental y física, y lo que pasa dentro de la fundación.
+            Contenido breve sobre salud mental y física, y lo que pasa dentro de Nueve Lunas.
           </p>
         </header>
 

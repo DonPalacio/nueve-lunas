@@ -2,22 +2,38 @@
 
 import { useRef } from "react";
 import Link from "next/link";
-import { Mail, MessageCircle, Send } from "lucide-react";
+import { ArrowRight, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { useScroller } from "./scroller-context";
 
-const columns: { title: string; links: { label: string; href: string }[] }[] = [
+const WHATSAPP = "https://wa.me/573013191254";
+const ADDRESS = "Carrera 16 #8-26, Los Alpes · Pereira";
+const DIRECTIONS = "https://www.google.com/maps/dir/?api=1&destination=Carrera+16+%238-26+Los+Alpes+Pereira+Risaralda";
+
+const columns: { title: string; links: { label: string; href: string; external?: boolean }[] }[] = [
   {
     title: "Navegación",
     links: [
       { label: "Inicio", href: "/" },
       { label: "Servicios", href: "/services" },
       { label: "Conócenos", href: "/about" },
+      { label: "Nuestro equipo", href: "/about#equipo" },
+      { label: "Fundación", href: "/foundation" },
+      { label: "Blog", href: "/blog" },
       { label: "Contacto", href: "/contact" },
     ],
   },
-  { title: "Redes", links: ["LinkedIn", "YouTube", "Instagram", "Facebook"].map((label) => ({ label, href: "#" })) },
-  { title: "Recursos", links: ["Blog", "Términos de uso", "Política de privacidad"].map((label) => ({ label, href: "#" })) },
+  // pendiente: reemplazar "#" por los enlaces reales de las redes de la fundación
+  { title: "Redes", links: ["Instagram", "Facebook", "TikTok", "YouTube"].map((label) => ({ label, href: "#" })) },
+  {
+    title: "Recursos",
+    links: [
+      { label: "Preguntas frecuentes", href: "/services" },
+      { label: "Galería", href: "/services#galeria" },
+      { label: "Términos de uso", href: "/terms" },
+      { label: "Política de privacidad", href: "/privacy" },
+    ],
+  },
 ];
 
 const phrase = "LA EVOLUCIÓN DEL CUIDADO EMOCIONAL — ";
@@ -53,28 +69,56 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-24 grid gap-10 md:grid-cols-[1.6fr_1fr_1fr_1fr_1.2fr]">
+        <div className="mt-24 grid gap-10 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1.5fr]">
           {columns.map((c, i) => (
             <div key={c.title} className={`ft-col ${i === 0 ? "" : ""}`}>
               <h3 className="mb-5 text-[16px]">{c.title}</h3>
               <ul className="space-y-2.5 text-[13px]">
                 {c.links.map((l) => (
                   <li key={l.label}>
-                    <Link href={l.href} className="transition-opacity hover:opacity-60">{l.label}</Link>
+                    {l.external ? (
+                      <a href={l.href} target="_blank" rel="noopener noreferrer" className="transition-opacity hover:opacity-60">
+                        {l.label}
+                      </a>
+                    ) : (
+                      <Link href={l.href} className="transition-opacity hover:opacity-60">
+                        {l.label}
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>
             </div>
           ))}
           <div className="ft-col">
-            <Link href="/contact" className="inline-block whitespace-nowrap rounded-full bg-white px-5 py-2.5 text-[13px]">
-              Contáctanos ahora
-            </Link>
-            <div className="mt-3 flex gap-2.5">
-              <a href="#" aria-label="Telegram" className="grid size-[38px] place-items-center rounded-full bg-white">
-                <Send className="size-4" strokeWidth={1.4} />
+            <h3 className="mb-5 text-[16px]">Visítanos</h3>
+            <ul className="space-y-3 text-[13px]">
+              <li className="flex items-start gap-2">
+                <MapPin className="mt-px size-4 shrink-0" strokeWidth={1.5} aria-hidden />
+                <a href={DIRECTIONS} target="_blank" rel="noopener noreferrer" className="transition-opacity hover:opacity-60">
+                  {ADDRESS}
+                </a>
+              </li>
+              <li className="flex items-center gap-2">
+                <Phone className="size-4 shrink-0" strokeWidth={1.5} aria-hidden />
+                <a href="tel:+573013191254" className="transition-opacity hover:opacity-60">
+                  +57 301 319 1254
+                </a>
+              </li>
+            </ul>
+            <div className="mt-5 flex flex-wrap items-center gap-2.5">
+              <a
+                href={WHATSAPP}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group/ft inline-flex items-center gap-2.5 whitespace-nowrap rounded-full bg-white py-1.5 pl-4 pr-1.5 text-[13px]"
+              >
+                Agendar cita
+                <span className="grid size-7 place-items-center rounded-full bg-[#0080a5] text-white transition-transform duration-300 group-hover/ft:translate-x-0.5">
+                  <ArrowRight className="size-3.5" />
+                </span>
               </a>
-              <a href="#" aria-label="WhatsApp" className="grid size-[38px] place-items-center rounded-full bg-white">
+              <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="grid size-[38px] place-items-center rounded-full bg-white">
                 <MessageCircle className="size-4" strokeWidth={1.4} />
               </a>
             </div>
@@ -82,7 +126,7 @@ export function Footer() {
         </div>
 
         <div className="mt-24 flex items-end justify-between text-[13px]">
-          <span>hola@nuevelunas.org</span>
+          <span>© IPS Nueve Lunas · Pereira</span>
           <a
             href="mailto:hola@nuevelunas.org"
             aria-label="Enviar correo"
@@ -90,7 +134,7 @@ export function Footer() {
           >
             <Mail className="size-4" />
           </a>
-          <span>Desde 2024</span>
+          <span>Desde 2012</span>
         </div>
       </div>
     </footer>

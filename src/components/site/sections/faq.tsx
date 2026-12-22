@@ -4,6 +4,7 @@ import { useId, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Plus } from "lucide-react";
 import { gsap, useGSAP } from "@/lib/gsap";
+import { Brush } from "../brush";
 import { useScroller } from "../scroller-context";
 
 // Preguntas y respuestas de ejemplo: reemplazar por las reales antes de publicar.
@@ -38,7 +39,7 @@ const faqs = [
 export function Faq() {
   const root = useRef<HTMLElement>(null);
   const baseId = useId();
-  const [open, setOpen] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(faqs[0].id);
   const { scroller } = useScroller();
 
   useGSAP(
@@ -58,12 +59,19 @@ export function Faq() {
   );
 
   return (
-    <section ref={root} className="w-full bg-white px-[18px] py-24">
+    <section ref={root} className="w-full px-[18px] py-24">
       <div className="mx-auto grid max-w-[1180px] gap-12 md:grid-cols-[1fr_1.5fr] md:gap-16">
         <header>
-          <span className="fq-label block text-[13px] text-ink/60">Preguntas frecuentes</span>
-          <h2 className="fq-title mt-2 text-[clamp(28px,3.6vw,48px)] font-medium leading-[1.05] tracking-tight">
-            Respuestas rápidas
+          <span className="fq-label inline-flex items-center gap-2 rounded-full bg-[#e0eff4] py-1.5 pl-2.5 pr-3.5 text-[12px] font-medium text-[#0080a5]">
+            <span className="size-1.5 rounded-full bg-[#0080a5]" aria-hidden />
+            Preguntas frecuentes
+          </span>
+          <h2 className="fq-title mt-4 text-[clamp(28px,3.6vw,48px)] font-medium leading-[1.05] tracking-tight">
+            Respuestas{" "}
+            <span className="relative inline-block whitespace-nowrap px-[0.1em]">
+              <Brush variant={0} id="fq-brush" className="pt-brush" />
+              <span className="relative">rápidas</span>
+            </span>
           </h2>
           <p className="fq-lead mt-4 max-w-[380px] text-[15px] leading-snug text-[#6f736d]">
             Lo que más nos preguntan antes de empezar. Si tu duda no está aquí, escríbenos.
@@ -84,7 +92,7 @@ export function Faq() {
             return (
               <li
                 key={f.id}
-                className={`fq-item rounded-[22px] border border-ink/10 transition-colors duration-300 ${isOpen ? "bg-sage" : "bg-white"}`}
+                className={`fq-item rounded-[22px] border transition-colors duration-300 ${isOpen ? "border-[#0080a5]/15 bg-[#e0eff4]" : "border-ink/10 bg-white"}`}
               >
                 <h3>
                   <button
@@ -94,7 +102,7 @@ export function Faq() {
                     className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left text-[15px] font-medium"
                   >
                     {f.q}
-                    <span className="grid size-8 shrink-0 place-items-center rounded-full bg-ink/5">
+                    <span className={`grid size-8 shrink-0 place-items-center rounded-full transition-colors duration-300 ${isOpen ? "bg-white text-[#0080a5]" : "bg-ink/5"}`}>
                       <Plus
                         className={`size-4 transition-transform duration-300 ${isOpen ? "rotate-45" : ""}`}
                         strokeWidth={1.5}
