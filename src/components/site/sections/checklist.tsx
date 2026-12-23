@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { Check, CircleHelp } from "lucide-react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { lockedSequence } from "../locked-sequence";
+import { MOTION_SMALL, MOTION_WIDE, revealInView } from "../reveal-in-view";
 import { useScroller } from "../scroller-context";
 import { WordReveal } from "../word-reveal";
 
@@ -25,7 +26,8 @@ export function Checklist() {
       const mm = gsap.matchMedia();
 
       // con "reducir movimiento" todo se queda visible, sin bloqueo ni animación
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      mm.add({ wide: MOTION_WIDE, small: MOTION_SMALL }, (ctx) => {
+        const small = ctx.conditions?.small;
         const items = gsap.utils.toArray<HTMLElement>(".ck-item");
 
         // estado inicial oculto (así no hay parpadeo antes de que arranque)
@@ -41,15 +43,9 @@ export function Checklist() {
           gsap.set(path, { strokeDasharray: len, strokeDashoffset: len });
         });
 
-        const tl = gsap.timeline({ defaults: { ease: "expo.out" }, paused: true });
-        tl.to(".ck-panel", { y: 0, opacity: 1, duration: 1 }, 0);
-        tl.to(".wr-word", { opacity: 1, duration: 0.5, stagger: 0.07, ease: "power2.out" }, 0.15);
-        tl.to(".ck-aside", { opacity: 1, y: 0, duration: 0.8 }, 0.5);
-
         // cada servicio se "marca" como una historia que se confirma: el círculo se pinta, la marca se dibuja,
         // el texto se revela de izquierda a derecha y una línea fina lo subraya
-        items.forEach((item, i) => {
-          const t = 0.7 + i * 0.3;
+        const addItem = (tl: gsap.core.Timeline, item: HTMLElement, t: number) => {
           const check = item.querySelector(".ck-check");
           const ring = item.querySelector(".ck-ring");
           const tick = item.querySelector(".ck-tick path");
@@ -58,7 +54,23 @@ export function Checklist() {
           tl.to(tick, { strokeDashoffset: 0, duration: 0.45, ease: "power2.out" }, t + 0.15);
           tl.to(item.querySelector(".ck-label"), { opacity: 1, x: 0, filter: "blur(0px)", clipPath: "inset(0 0% 0 0)", duration: 0.8 }, t + 0.1);
           tl.to(item.querySelector(".ck-line"), { scaleX: 1, duration: 0.9 }, t + 0.25);
-        });
+        };
+
+        // en celular la lista es más alta que la pantalla: cada servicio se marca cuando aparece
+        if (small) {
+          revealInView(root.current!, scroller, (tl) => {
+            tl.to(".ck-panel", { y: 0, opacity: 1, duration: 1 }, 0);
+            tl.to(".ck-aside", { opacity: 1, y: 0, duration: 0.8 }, 0.4);
+          });
+          items.forEach((item) => revealInView(item, scroller, (tl) => addItem(tl, item, 0)));
+          return;
+        }
+
+        const tl = gsap.timeline({ defaults: { ease: "expo.out" }, paused: true });
+        tl.to(".ck-panel", { y: 0, opacity: 1, duration: 1 }, 0);
+        tl.to(".wr-word", { opacity: 1, duration: 0.5, stagger: 0.07, ease: "power2.out" }, 0.15);
+        tl.to(".ck-aside", { opacity: 1, y: 0, duration: 0.8 }, 0.5);
+        items.forEach((item, i) => addItem(tl, item, 0.7 + i * 0.3));
 
         // el scroll queda congelado hasta que todo se muestre; si la persona insiste, la animación acelera
         return lockedSequence({

@@ -68,15 +68,29 @@ export function Enhance() {
   useGSAP(
     () => {
       if (!scroller) return;
-      const st = { trigger: root.current, scroller, start: "top 85%", end: "top 5%", scrub: 0.8 };
-      const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: st });
-      // el título sube y el icono crece; primero llega la tarjeta central y de ella salen las laterales
-      tl.from(".en-title", { y: 80, opacity: 0.3, duration: 1 }, 0)
-        .from(".en-icon", { scale: 0, duration: 0.6 }, 0.2)
-        .from(".en-mid", { y: 160, scale: 0.7, opacity: 0, duration: 0.6 }, 0.1)
-        .from(".en-side-l", { xPercent: 106, scale: 0.9, duration: 0.5 }, 0.55)
-        .from(".en-side-r", { xPercent: -106, scale: 0.9, duration: 0.5 }, 0.55)
-        .from(".en-side-l, .en-side-r", { opacity: 0, duration: 0.2 }, 0.55);
+      const mm = gsap.matchMedia();
+      // con las tarjetas lado a lado
+      mm.add("(min-width: 768px)", () => {
+        const st = { trigger: root.current, scroller, start: "top 85%", end: "top 5%", scrub: 0.8 };
+        const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: st });
+        // el título sube y el icono crece; primero llega la tarjeta central y de ella salen las laterales
+        tl.from(".en-title", { y: 80, opacity: 0.3, duration: 1 }, 0)
+          .from(".en-icon", { scale: 0, duration: 0.6 }, 0.2)
+          .from(".en-mid", { y: 160, scale: 0.7, opacity: 0, duration: 0.6 }, 0.1)
+          .from(".en-side-l", { xPercent: 106, scale: 0.9, duration: 0.5 }, 0.55)
+          .from(".en-side-r", { xPercent: -106, scale: 0.9, duration: 0.5 }, 0.55)
+          .from(".en-side-l, .en-side-r", { opacity: 0, duration: 0.2 }, 0.55);
+      });
+      // en celular van una debajo de otra: cada una sube y crece a medida que aparece
+      mm.add("(max-width: 767px)", () => {
+        const enter = (trigger: Element) => ({ trigger, scroller, start: "top 100%", end: "top 62%", scrub: 0.6 });
+        const title = root.current!.querySelector(".en-title")!;
+        gsap.from(".en-icon", { scale: 0, ease: "none", scrollTrigger: { ...enter(title), start: "top 88%" } });
+        gsap.utils.toArray<HTMLElement>(".en-side-l, .en-mid, .en-side-r").forEach((card) => {
+          gsap.from(card, { y: 90, scale: 0.88, opacity: 0, ease: "none", scrollTrigger: enter(card) });
+        });
+      });
+      return () => mm.revert();
     },
     { scope: root, dependencies: [scroller] },
   );

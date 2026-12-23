@@ -97,7 +97,7 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
         <div
           ref={setScroller}
           data-scroller
-          className="no-scrollbar absolute inset-0 overflow-y-auto overscroll-contain"
+          className="no-scrollbar absolute inset-0 overflow-y-auto overflow-x-hidden overscroll-contain"
         >
           <div ref={contentRef}>
             {children}

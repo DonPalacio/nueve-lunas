@@ -4,7 +4,6 @@ import { useRef } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { Photo } from "../photo";
 import { useScroller } from "../scroller-context";
-import { WordReveal } from "../word-reveal";
 
 export function Cta() {
   const root = useRef<HTMLElement>(null);
@@ -44,8 +43,8 @@ export function Cta() {
       <div className="relative h-[380px] overflow-hidden rounded-[22px] md:h-[600px]">
         <Photo src="/images/cta-team-group.webp" alt="Grupo de ocho personas sonrientes sentadas en unas escalinatas; dos sostienen flores" position="50% 32%" sizes="100vw" className="cta-img absolute inset-0" />
         <div className="cta-card absolute bottom-4 left-4 max-w-[520px] rounded-[22px] bg-white p-6 shadow-sm">
-          <h2 className="text-[clamp(26px,2.9vw,36px)] font-normal leading-[1.12] tracking-tight">
-            <WordReveal text="Tu bienestar tiene un lugar" start="top 60%" end="top 30%" />
+          <h2 className="text-[clamp(26px,2.9vw,36px)] font-bold leading-[1.12] tracking-tight text-black">
+            Tu bienestar tiene un lugar
           </h2>
           <div className="mt-5 flex items-center gap-2.5">
             <a href="https://wa.me/573013191254" target="_blank" rel="noopener noreferrer" className="cta-btn rounded-full bg-ink px-4 py-2.5 text-[12px] text-white">

@@ -207,13 +207,17 @@ export function Intro() {
           ease: "none",
           scrollTrigger: { trigger: ".in-text", scroller, start: "top 80%", end: "bottom 55%", scrub: 0.5 },
         });
-        gsap.from(cardEls, {
-          y: 50,
-          opacity: 0,
-          duration: 0.9,
-          stagger: 0.12,
-          ease: "power3.out",
-          scrollTrigger: { trigger: wrap.current, scroller, start: "top 85%" },
+        // una debajo de otra: cada tarjeta entra cuando aparece
+        cardEls.forEach((card, i) => {
+          gsap.from(card, {
+            y: 70,
+            scale: 0.92,
+            opacity: 0,
+            duration: 1,
+            delay: window.innerWidth >= 640 ? (i % 2) * 0.12 : 0,
+            ease: "power3.out",
+            scrollTrigger: { trigger: card, scroller, start: "top 88%" },
+          });
         });
       });
 

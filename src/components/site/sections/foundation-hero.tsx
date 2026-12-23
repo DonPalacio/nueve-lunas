@@ -6,9 +6,14 @@ import { gsap, useGSAP } from "@/lib/gsap";
 import { Brush } from "../brush";
 import { useScroller } from "../scroller-context";
 
-const titleLines: { t: string; brush?: boolean }[][] = [
-  [{ t: "Una" }, { t: "fundación" }, { t: "para" }],
-  [{ t: "cada etapa", brush: true }, { t: "de" }, { t: "la" }, { t: "vida" }],
+/** Frase elegida por el cliente. Los saltos de línea se reparten solos según el ancho. */
+const title: { t: string; brush?: boolean }[] = [
+  { t: "Comprometidos" },
+  { t: "con" },
+  { t: "el" },
+  { t: "impacto social", brush: true },
+  { t: "que" },
+  { t: "perdura." },
 ];
 
 /** Encabezado centrado de la vista Fundación: frase, descripción corta y botón a los documentos. */
@@ -47,20 +52,16 @@ export function FoundationHero() {
           Fundación Nueve Lunas
         </span>
 
-        <h1 className="mt-5 text-[min(8.2vw,40px)] md:text-[clamp(46px,6vw,86px)] font-semibold leading-[1.04] tracking-[-0.04em]">
-          {titleLines.map((line, row) => (
-            <span key={row} className="block">
-              {line.map(({ t, brush }, i) => (
-                <span key={t}>
-                  {i > 0 && " "}
-                  <span className="-mb-[0.14em] inline-block overflow-hidden whitespace-nowrap pb-[0.14em] align-bottom">
-                    <span className={`fdh-word relative inline-block ${brush ? "px-[0.14em]" : ""}`}>
-                      {brush && <Brush variant={0} id="fdh-brush" className="fdh-brush" />}
-                      <span className="relative">{t}</span>
-                    </span>
-                  </span>
+        <h1 className="mt-5 text-balance text-[min(9.4vw,44px)] md:text-[clamp(46px,5.6vw,80px)] font-semibold leading-[1.04] tracking-[-0.04em]">
+          {title.map(({ t, brush }, i) => (
+            <span key={t}>
+              {i > 0 && " "}
+              <span className="-mb-[0.14em] inline-block overflow-hidden whitespace-nowrap pb-[0.14em] align-bottom">
+                <span className={`fdh-word relative inline-block ${brush ? "px-[0.14em]" : ""}`}>
+                  {brush && <Brush variant={0} id="fdh-brush" className="fdh-brush" />}
+                  <span className="relative">{t}</span>
                 </span>
-              ))}{" "}
+              </span>
             </span>
           ))}
         </h1>

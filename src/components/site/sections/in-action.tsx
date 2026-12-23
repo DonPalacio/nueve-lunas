@@ -5,6 +5,7 @@ import { ArrowRight, ClipboardList, CircleHelp, Maximize2, Pause, Play, Video, V
 import { gsap, useGSAP } from "@/lib/gsap";
 import { lockedSequence } from "../locked-sequence";
 import { Photo } from "../photo";
+import { MOTION_SMALL, MOTION_WIDE, revealInView } from "../reveal-in-view";
 import { useScroller } from "../scroller-context";
 import { WordReveal } from "../word-reveal";
 
@@ -298,7 +299,8 @@ export function InAction() {
         swirlPaths.forEach((p) => gsap.set(p, { strokeDasharray: p.getTotalLength(), strokeDashoffset: 0 }));
       });
 
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      mm.add({ wide: MOTION_WIDE, small: MOTION_SMALL }, (ctx) => {
+        const small = ctx.conditions?.small;
         const lens = swirlPaths.map((p) => p.getTotalLength());
         const cards = gsap.utils.toArray<HTMLElement>(".ia-card");
 
@@ -312,16 +314,8 @@ export function InAction() {
         gsap.set(".ia-ring", { opacity: 0 });
         gsap.set(".ia-title, .ia-text", { opacity: 0, y: 18, filter: "blur(6px)" });
 
-        const tl = gsap.timeline({ defaults: { ease: "expo.out" }, paused: true });
-        tl.to(".ia-hicon", { scale: 1, rotate: 0, duration: 0.8, stagger: 0.12, ease: "back.out(2.4)" }, 0);
-        tl.to(".wr-word", { opacity: 1, duration: 0.5, stagger: 0.09, ease: "power2.out" }, 0.2);
-        // el icono dentro del título se pinta de menta al girar hasta su lugar
-        tl.to(".ia-clip", { scale: 1, rotate: 0, backgroundColor: "#d9efe0", duration: 0.9, ease: "back.out(2.2)" }, 0.9);
-        tl.to(".ia-cta", { opacity: 1, x: 0, duration: 0.9 }, 1.1);
-
-        // cada tarjeta se levanta como una página que se abre; su trazo azul se dibuja y el contenido llega en cascada
-        cards.forEach((card, i) => {
-          const t = 1.2 + i * 0.4;
+        // la tarjeta se levanta como una página que se abre; su trazo azul se dibuja y el contenido llega en cascada
+        const addCard = (tl: gsap.core.Timeline, card: HTMLElement, t: number) => {
           const sel = (q: string) => card.querySelector(q);
           tl.to(card, { opacity: 1, y: 0, scale: 1, rotateX: 0, duration: 1.1 }, t);
           tl.to(sel(".ia-swirl"), { strokeDashoffset: 0, duration: 1.5, ease: "sine.inOut" }, t + 0.2);
@@ -329,26 +323,24 @@ export function InAction() {
           tl.fromTo(sel(".ia-ring"), { scale: 1, opacity: 0.6 }, { scale: 2, opacity: 0, duration: 0.8, ease: "power2.out", immediateRender: false }, t + 0.35);
           tl.to(sel(".ia-title"), { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.8 }, t + 0.5);
           tl.to(sel(".ia-text"), { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.8 }, t + 0.62);
-        });
+        };
 
         // ya mostradas, los trazos siguen borrándose y dibujándose en bucle mientras la sección esté a la vista
         const loops: gsap.core.Tween[] = [];
-        tl.call(() => {
-          swirlPaths.forEach((p, i) => {
-            loops.push(
-              gsap.to(p, {
-                strokeDashoffset: lens[i],
-                duration: 2.6,
-                delay: 1 + i * 0.35,
-                ease: "sine.inOut",
-                repeat: -1,
-                yoyo: true,
-                repeatDelay: 0.8,
-                scrollTrigger: { trigger: root.current, scroller, start: "top 85%", toggleActions: "play pause resume pause" },
-              }),
-            );
-          });
-        });
+        const loopSwirl = (i: number) => {
+          loops.push(
+            gsap.to(swirlPaths[i], {
+              strokeDashoffset: lens[i],
+              duration: 2.6,
+              delay: 1 + (small ? 0 : i * 0.35),
+              ease: "sine.inOut",
+              repeat: -1,
+              yoyo: true,
+              repeatDelay: 0.8,
+              scrollTrigger: { trigger: root.current, scroller, start: "top 85%", toggleActions: "play pause resume pause" },
+            }),
+          );
+        };
 
         // al pasar el mouse (o enfocar) el botón de reproducir: crece con rebote, se tiñe y repite su anillo
         const offs: (() => void)[] = [];
@@ -364,9 +356,33 @@ export function InAction() {
           offs.push(() => events.forEach(([name, fn]) => play.removeEventListener(name, fn)));
         });
 
-        const release = lockedSequence({ root: root.current!, scroller, tl, stop, start, glideTo });
+        let release: (() => void) | undefined;
+        if (small) {
+          // en celular las tarjetas van una debajo de otra: cada una se abre cuando aparece, sin congelar el scroll
+          revealInView(root.current!.querySelector(".ia-head")!, scroller, (tl) => {
+            tl.to(".ia-hicon", { scale: 1, rotate: 0, duration: 0.8, stagger: 0.12, ease: "back.out(2.4)" }, 0);
+            tl.to(".ia-clip", { scale: 1, rotate: 0, backgroundColor: "#d9efe0", duration: 0.9, ease: "back.out(2.2)" }, 0.5);
+            tl.to(".ia-cta", { opacity: 1, x: 0, duration: 0.9 }, 0.7);
+          });
+          cards.forEach((card, i) =>
+            revealInView(card, scroller, (tl) => {
+              addCard(tl, card, 0);
+              tl.call(() => loopSwirl(i));
+            }),
+          );
+        } else {
+          const tl = gsap.timeline({ defaults: { ease: "expo.out" }, paused: true });
+          tl.to(".ia-hicon", { scale: 1, rotate: 0, duration: 0.8, stagger: 0.12, ease: "back.out(2.4)" }, 0);
+          tl.to(".wr-word", { opacity: 1, duration: 0.5, stagger: 0.09, ease: "power2.out" }, 0.2);
+          // el icono dentro del título se pinta de menta al girar hasta su lugar
+          tl.to(".ia-clip", { scale: 1, rotate: 0, backgroundColor: "#d9efe0", duration: 0.9, ease: "back.out(2.2)" }, 0.9);
+          tl.to(".ia-cta", { opacity: 1, x: 0, duration: 0.9 }, 1.1);
+          cards.forEach((card, i) => addCard(tl, card, 1.2 + i * 0.4));
+          tl.call(() => swirlPaths.forEach((_, i) => loopSwirl(i)));
+          release = lockedSequence({ root: root.current!, scroller, tl, stop, start, glideTo });
+        }
         return () => {
-          release();
+          release?.();
           offs.forEach((off) => off());
           loops.forEach((l) => l.kill());
         };

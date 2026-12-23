@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { Phone } from "lucide-react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { lockedSequence } from "../locked-sequence";
+import { MOTION_SMALL, MOTION_WIDE, revealInView } from "../reveal-in-view";
 import { useScroller } from "../scroller-context";
 import { WordReveal } from "../word-reveal";
 
@@ -31,8 +32,8 @@ export function Timeline() {
         gsap.set(".tl-num, .tl-dot", { backgroundColor: PAINT });
       });
 
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-
+      mm.add({ wide: MOTION_WIDE, small: MOTION_SMALL }, (ctx) => {
+        const small = ctx.conditions?.small;
         // el título y el texto de cada paso nacen desenfocados y suben; se ocultan desde el inicio para no parpadear
         gsap.set(".tl-title, .tl-text", { opacity: 0, y: 22, filter: "blur(8px)" });
         gsap.set(".tl-num", { scale: 0.6, opacity: 0 });
@@ -42,12 +43,8 @@ export function Timeline() {
         });
         gsap.set(".tl-ring", { opacity: 0 });
 
-        const tl = gsap.timeline({ defaults: { ease: "expo.out" }, paused: true });
-        tl.from(".tl-head > :not(h2)", { opacity: 0, y: 24, duration: 0.9, stagger: 0.1 }, 0);
-        const STEP = 0.9; // tiempo entre un paso y el siguiente
-
-        steps.forEach((step, i) => {
-          const t = i * STEP;
+        // animación de un paso, colocada en el segundo `t` de la línea de tiempo
+        const addStep = (tl: gsap.core.Timeline, step: HTMLElement, i: number, t: number) => {
           const num = step.querySelector(".tl-num");
           const digit = step.querySelector<HTMLElement>(".tl-n");
           const ring = step.querySelector(".tl-ring");
@@ -78,7 +75,18 @@ export function Timeline() {
           });
           tl.to(step.querySelector(".tl-title"), { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.9 }, t + 0.12);
           tl.to(step.querySelector(".tl-text"), { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.9 }, t + 0.24);
-        });
+        };
+
+        // en celular cada paso se anima cuando aparece; el de la derecha sale un poco después
+        if (small) {
+          steps.forEach((step, i) => revealInView(step, scroller, (tl) => addStep(tl, step, i, (i % 2) * 0.35)));
+          return;
+        }
+
+        const tl = gsap.timeline({ defaults: { ease: "expo.out" }, paused: true });
+        tl.from(".tl-head > :not(h2)", { opacity: 0, y: 24, duration: 0.9, stagger: 0.1 }, 0);
+        const STEP = 0.9; // tiempo entre un paso y el siguiente
+        steps.forEach((step, i) => addStep(tl, step, i, i * STEP));
 
         // el scroll queda congelado hasta que todo se muestre; si la persona insiste, la animación acelera
         return lockedSequence({ root: root.current!, scroller, tl, stop, start, glideTo });
