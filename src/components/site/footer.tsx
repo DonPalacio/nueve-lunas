@@ -19,12 +19,13 @@ const columns: { title: string; links: { label: string; href: string; external?:
       { label: "Conócenos", href: "/about" },
       { label: "Nuestro equipo", href: "/about#equipo" },
       { label: "Fundación", href: "/foundation" },
-      { label: "Blog", href: "/blog" },
+      // oculto hasta que haya artículos publicados
+      // { label: "Blog", href: "/blog" },
       { label: "Contacto", href: "/contact" },
     ],
   },
-  // pendiente: reemplazar "#" por los enlaces reales de las redes de la fundación
-  { title: "Redes", links: ["Instagram", "Facebook", "TikTok", "YouTube"].map((label) => ({ label, href: "#" })) },
+  // solo las redes confirmadas; agregar Facebook, TikTok o YouTube cuando la fundación pase los enlaces
+  { title: "Redes", links: [{ label: "Instagram", href: "https://www.instagram.com/nuevelunas.salud/", external: true }] },
   {
     title: "Recursos",
     links: [
@@ -128,7 +129,7 @@ export function Footer() {
         <div className="mt-24 flex items-end justify-between text-[13px]">
           <span>© IPS Nueve Lunas · Pereira</span>
           <a
-            href="mailto:hola@nuevelunas.org"
+            href="mailto:infonuevelunaspereira@gmail.com"
             aria-label="Enviar correo"
             className="grid size-[82px] place-items-center rounded-full bg-[#151515] text-white transition-transform hover:scale-105"
           >

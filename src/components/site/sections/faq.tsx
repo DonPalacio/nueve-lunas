@@ -16,8 +16,8 @@ const faqs = [
   },
   {
     id: "length-cost",
-    q: "¿Cuánto dura una sesión y cuánto cuesta?",
-    a: "La terapia individual dura 50 minutos y la familiar 60. El costo depende del servicio y del profesional; en tu primer contacto te damos el valor exacto, sin compromisos ni cargos ocultos.",
+    q: "¿Cuánto cuesta una sesión?",
+    a: "El costo depende del servicio y del profesional; en tu primer contacto te damos el valor exacto, sin compromisos ni cargos ocultos.",
   },
   {
     id: "modality",

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { ArrowUpRight, Clock, Mail, MapPin, Phone } from "lucide-react";
+import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { useScroller } from "../scroller-context";
 import { WordReveal } from "../word-reveal";
@@ -14,9 +14,10 @@ const mapLink = `https://www.google.com/maps/dir/?api=1&destination=${mapQuery}`
 
 const info = [
   { icon: MapPin, label: address, href: mapLink },
-  { icon: Phone, label: "+52 55 1234 5678", href: "tel:+525512345678" },
-  { icon: Mail, label: "hola@nuevelunas.org", href: "mailto:hola@nuevelunas.org" },
-  { icon: Clock, label: "Lunes a sábado, 8:00 a 19:00", href: undefined },
+  { icon: Phone, label: "+57 301 319 1254", href: "tel:+573013191254" },
+  { icon: Mail, label: "infonuevelunaspereira@gmail.com", href: "mailto:infonuevelunaspereira@gmail.com" },
+  // horario por confirmar con la fundación (importar Clock de lucide-react al activarlo)
+  // { icon: Clock, label: "Lunes a sábado, 8:00 a 19:00", href: undefined },
 ];
 
 export function ContactLocation() {

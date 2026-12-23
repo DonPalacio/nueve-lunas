@@ -6,16 +6,17 @@ import { gsap, useGSAP } from "@/lib/gsap";
 import { Photo } from "../photo";
 import { useScroller } from "../scroller-context";
 
+// Misión y visión oficiales (Direccionamiento Estratégico 2026): no resumirlas
 const cards: { title: string; text: string; icon: LucideIcon; bg: string }[] = [
   {
     title: "Misión",
-    text: "Acompañar a personas, familias y empresas en el cuidado de su salud mental y física, con atención cercana, profesional y accesible, en la modalidad que cada quien necesite.",
+    text: "En IPS Fundación Nueve Lunas brindamos atención integral, especializada y humanizada en salud mental, adicciones y bienestar. Impulsamos procesos de intervención, promoción de la salud mental y prevención de la enfermedad orientados a transformar la calidad de vida de las personas y sus colectivos. A través de programas innovadores y un equipo interdisciplinario comprometido, acompañamos cada etapa desde la gestación hasta la adultez, fortaleciendo entornos familiares, empresariales y comunitarios más sanos y conscientes.",
     icon: Target,
     bg: "bg-butter",
   },
   {
     title: "Visión",
-    text: "Ser una IPS de referencia en bienestar emocional, donde pedir ayuda sea algo natural y cada comunidad cuente con un espacio seguro para sanar y crecer.",
+    text: "En el año 2030, en IPS Fundación Nueve Lunas nos consolidaremos como una institución líder y referente en salud mental, adicciones y bienestar en el Eje Cafetero. Nos destacaremos por la excelencia en la prestación de servicios, la humanización y nuestra capacidad para generar impactos significativos y medibles en el bienestar psicosocial de las personas, empresas y comunidades a las que servimos, impulsados por nuestra vocación de docencia, servicio e investigación y por la innovación continua de nuestros programas.",
     icon: Eye,
     bg: "bg-[#e0e0e0]",
   },

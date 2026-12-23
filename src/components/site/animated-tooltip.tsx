@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import { FaceCrop, type faces } from "./face-crop";
 
@@ -8,7 +9,9 @@ export type TooltipPerson = {
   id: number;
   name: string;
   designation: string;
-  face: keyof typeof faces;
+  /** foto propia de la persona; si no hay, se usa el recorte de la foto grupal */
+  photo?: string;
+  face?: keyof typeof faces;
   zoom?: number;
 };
 
@@ -60,7 +63,11 @@ export function AnimatedTooltip({ items, size = 56 }: { items: TooltipPerson[]; 
             className="overflow-hidden rounded-full border-2 border-white/40 transition duration-500 group-hover:scale-105"
             style={{ width: size, height: size }}
           >
-            <FaceCrop face={p.face} size={size - 4} zoom={p.zoom} />
+            {p.photo ? (
+              <Image src={p.photo} alt="" width={256} height={256} className="size-full origin-[51%_60%] scale-[2.7] object-cover object-top" />
+            ) : (
+              p.face && <FaceCrop face={p.face} size={size - 4} zoom={p.zoom} />
+            )}
           </div>
         </div>
       ))}

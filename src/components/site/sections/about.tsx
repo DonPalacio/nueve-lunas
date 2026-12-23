@@ -7,11 +7,11 @@ import { Photo } from "../photo";
 import { useScroller } from "../scroller-context";
 
 /**
- * Cifras tomadas del propio sitio: fundada en 2012 (14 años en 2026, actualizar cada año),
+ * Cifras tomadas del propio sitio: atendiendo desde marzo de 2013 (13 años en 2026, actualizar cada año),
  * 19 personas en "Nuestro equipo" y 7 enfoques en "Cómo te acompañamos".
  */
 const stats = [
-  { value: 14, label: "Años acompañando procesos" },
+  { value: 13, label: "Años acompañando procesos" },
   { value: 19, label: "Personas en el equipo" },
   { value: 7, label: "Enfoques terapéuticos" },
 ];

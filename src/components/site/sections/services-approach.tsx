@@ -192,7 +192,7 @@ export function ServicesApproach() {
           </h2>
           {/* entrada destacada y texto de apoyo más tenue */}
           <p className="mt-5 max-w-[500px] text-[clamp(17px,1.4vw,19px)] leading-[1.55] tracking-[-0.01em] text-ink/85">
-            Desde 2012 acompañamos procesos de salud mental en Pereira. No trabajamos con fórmulas: escuchamos, entendemos tu
+            Desde 2013 acompañamos procesos de salud mental en Pereira. No trabajamos con fórmulas: escuchamos, entendemos tu
             momento y construimos contigo el camino.
           </p>
           <p className="mt-3 max-w-[480px] text-[14.5px] leading-[1.7] text-ink/55">

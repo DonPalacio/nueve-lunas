@@ -8,7 +8,6 @@ import {
   Briefcase,
   Check,
   CircleAlert,
-  Clock,
   HeartHandshake,
   User,
   Users,
@@ -42,7 +41,6 @@ const services: Service[] = [
     points: ["Ansiedad y estrés", "Duelo y cambios", "Autoestima"],
     cta: "Agendar mi cita",
     meta: [
-      { icon: Clock, label: "Sesiones de 50 min" },
       { icon: User, label: "Adultos y jóvenes" },
     ],
     icon: User,
@@ -69,7 +67,6 @@ const services: Service[] = [
     points: ["Comunicación", "Acuerdos", "Crianza y límites"],
     cta: "Agendar sesión",
     meta: [
-      { icon: Clock, label: "Sesiones de 60 min" },
       { icon: Users, label: "Parejas y familias" },
     ],
     icon: HeartHandshake,
@@ -84,7 +81,6 @@ const services: Service[] = [
     points: ["Atención 1 a 1", "Programas y estrategias de salud mental", "Desarrollo de habilidades"],
     cta: "Pedir propuesta",
     meta: [
-      { icon: Clock, label: "Duración a convenir" },
       { icon: Briefcase, label: "En tu empresa o en línea" },
     ],
     icon: Briefcase,

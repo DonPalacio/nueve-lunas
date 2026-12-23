@@ -9,9 +9,9 @@ const title = "Hablemos";
 const lede = "El primer paso es el más importante";
 
 const channels: { icon: LucideIcon; label: string; value: string; href: string }[] = [
-  { icon: Phone, label: "Llamar", value: "+52 55 1234 5678", href: "tel:+525512345678" },
-  { icon: MessageCircle, label: "WhatsApp", value: "Respuesta en minutos", href: "https://wa.me/525512345678" },
-  { icon: Mail, label: "Correo", value: "hola@nuevelunas.org", href: "mailto:hola@nuevelunas.org" },
+  { icon: Phone, label: "Llamar", value: "+57 301 319 1254", href: "tel:+573013191254" },
+  { icon: MessageCircle, label: "WhatsApp", value: "Escríbenos por chat", href: "https://wa.me/573013191254" },
+  { icon: Mail, label: "Correo", value: "infonuevelunaspereira@gmail.com", href: "mailto:infonuevelunaspereira@gmail.com" },
 ];
 
 // Arco de 9 lunas (el nombre de la fundación): mismo tamaño y mismo color para

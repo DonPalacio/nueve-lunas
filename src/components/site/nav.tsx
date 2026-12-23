@@ -14,7 +14,8 @@ const links = [
   { label: "Servicios", href: "/services" },
   { label: "Conócenos", href: "/about" },
   { label: "Fundación", href: "/foundation" },
-  { label: "Blog", href: "/blog" },
+  // oculto hasta que haya artículos publicados
+  // { label: "Blog", href: "/blog" },
   { label: "Contacto", href: "/contact" },
 ];
 

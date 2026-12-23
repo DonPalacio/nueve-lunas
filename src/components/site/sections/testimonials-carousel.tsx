@@ -162,6 +162,8 @@ export function TestimonialsCarousel() {
           </span>{" "}
           nuestros espacios
         </h2>
+        {/* quitar esta nota cuando las opiniones sean reales y estén autorizadas */}
+        <p className="tc-lead mt-4 text-[13px] text-ink/55">Opiniones de ejemplo, mientras reunimos las de nuestros usuarios.</p>
 
         {/* switch Personas / Empresas */}
         <div

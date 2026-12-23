@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { getImageProps } from "next/image";
-import { ArrowRight, ChevronDown, LogIn, Plus, Star } from "lucide-react";
+import { ArrowRight, ChevronDown, LogIn, Plus } from "lucide-react";
 import { NAV_STYLE } from "../nav-style";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { Photo } from "../photo";
@@ -20,13 +20,13 @@ const lines: Token[][] = [
   [{ t: "para" }, { t: "avanzar" }, { t: "con" }, { t: "calma" }, { t: "y" }, { t: "seguridad." }],
 ];
 
-/** Nombres y roles de ejemplo para la etiqueta; cámbialos por los reales. El zoom de la cara del medio es mayor porque sale más lejos en la foto. */
+/** Personas reales del equipo (las mismas fotos y cargos de Conócenos). */
 const people: TooltipPerson[] = [
-  { id: 1, name: "Camila R.", designation: "Psicóloga clínica", face: "a" },
-  { id: 2, name: "Sofía L.", designation: "Orientadora familiar", face: "b" },
-  { id: 3, name: "Andrés M.", designation: "Terapeuta", face: "c", zoom: 7.5 },
-  { id: 4, name: "Daniel T.", designation: "Psiquiatra", face: "d" },
-  { id: 5, name: "Valentina P.", designation: "Acompañante", face: "e" },
+  { id: 1, name: "Luz Elena Ospina", designation: "Fundadora y representante legal", photo: "/images/team/luz-elena.webp" },
+  { id: 2, name: "Yeny Gutiérrez", designation: "Coordinadora general", photo: "/images/team/yeny.webp" },
+  { id: 3, name: "Ricardo Andrés Sandoval", designation: "Psicólogo clínico", photo: "/images/team/ricardo.webp" },
+  { id: 4, name: "Pilar Chaverra", designation: "Psicóloga clínica", photo: "/images/team/pilar.webp" },
+  { id: 5, name: "Dayana María Vélez", designation: "Psicóloga · Neuropsicología clínica", photo: "/images/team/dayana.webp" },
 ];
 
 /** Segunda foto del hero: versión horizontal en escritorio y tablet, y vertical en móvil. */
@@ -185,7 +185,7 @@ export function Hero() {
 
         {/* prueba social abajo a la derecha: equilibra el texto de la izquierda */}
         {/* mismo lenguaje que "Desliza": cápsula de vidrio con borde blanco fino y piezas blancas adentro.
-            Calificación y cifra de ejemplo: reemplazar por datos reales antes de publicar. */}
+            Cifras del Direccionamiento Estratégico 2026: 13 profesionales + 6 administrativos, atendiendo desde 2013. */}
         <div
           className={`hero-trust absolute z-10 border border-white/45 bg-white/15 text-white shadow-[0_18px_40px_-18px_rgba(0,0,0,0.5)] backdrop-blur-xl ${
             compact ? "left-4 top-[72px] rounded-full p-1" : "bottom-8 right-[92px] w-[318px] rounded-[26px] p-1.5"
@@ -197,12 +197,11 @@ export function Hero() {
                 <AnimatedTooltip items={people} size={26} />
               </div>
               <p className="text-[12px] leading-none">
-                <span className="font-semibold">+2 mil</span> <span className="text-white/75">personas</span>
+                <span className="font-semibold">19</span> <span className="text-white/75">personas</span>
               </p>
               <span className="h-3.5 w-px bg-white/30" aria-hidden />
-              <p className="flex items-center gap-1 text-[12px] font-semibold leading-none">
-                <Star className="size-3 fill-[#f5b72e] text-[#f5b72e]" strokeWidth={1.5} aria-hidden />
-                4.9
+              <p className="text-[12px] leading-none">
+                <span className="font-semibold">13</span> <span className="text-white/75">años</span>
               </p>
             </div>
           ) : (
@@ -218,20 +217,13 @@ export function Hero() {
                   </span>
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[20px] font-semibold leading-none tracking-tight">+2.000</p>
-                  <p className="mt-1 text-[11px] font-medium leading-tight text-white/75">personas acompañadas</p>
+                  <p className="text-[20px] font-semibold leading-none tracking-tight">19</p>
+                  <p className="mt-1 text-[11px] font-medium leading-tight text-white/75">personas en el equipo</p>
                 </div>
               </div>
               <div className="mt-1.5 flex items-center justify-between rounded-full border border-white/25 bg-white/15 py-2 pl-3.5 pr-2">
-                <div className="flex items-center gap-2">
-                  <div className="flex gap-0.5" aria-hidden>
-                    {Array.from({ length: 5 }).map((_, i) => (
-                      <Star key={i} className="size-3.5 fill-[#f5b72e] text-[#f5b72e]" strokeWidth={1.5} />
-                    ))}
-                  </div>
-                  <span className="text-[13px] font-bold">4.9</span>
-                </div>
-                <span className="whitespace-nowrap rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-medium text-white">Opiniones de la comunidad</span>
+                <span className="text-[13px] font-semibold">13 años acompañando</span>
+                <span className="whitespace-nowrap rounded-full bg-white/20 px-2.5 py-1 text-[11px] font-medium text-white">Desde 2013</span>
               </div>
             </>
           )}

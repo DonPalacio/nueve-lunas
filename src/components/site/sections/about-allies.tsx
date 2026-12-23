@@ -7,8 +7,7 @@ import { allies } from "../allies";
 import { Brush } from "../brush";
 import { useScroller } from "../scroller-context";
 
-// aquí no van los logos provisionales
-const shown = allies.filter((a) => !a.placeholder);
+const shown = allies.filter((a) => !a.contactOnly);
 
 /** Aliados en Conócenos: logos sueltos sobre el fondo de la página, separados por líneas finas (sin panel ni tarjetas). */
 export function AboutAllies() {

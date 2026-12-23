@@ -4,8 +4,8 @@ export type Ally = {
   sector: string;
   /** logo en /public/images/allies; sin logo se muestran las iniciales */
   logo?: { src: string; width: number; height: number };
-  /** true = relleno provisional para ver el diseño en local: quitar antes de publicar */
-  placeholder?: boolean;
+  /** true = solo en Contacto: en Conócenos la fila es de cuatro */
+  contactOnly?: boolean;
 };
 
 export const allies: Ally[] = [
@@ -17,17 +17,7 @@ export const allies: Ally[] = [
     logo: { src: "/images/allies/papeles-nacionales.webp", width: 240, height: 240 },
   },
   { name: "ICBF", sector: "Bienestar Familiar", logo: { src: "/images/allies/icbf.webp", width: 193, height: 240 } },
-  // provisionales, solo para ver cómo se ve la cuadrícula llena
-  {
-    name: "Universidad Tecnológica de Pereira",
-    sector: "Educación",
-    logo: { src: "/images/allies/utp.webp", width: 240, height: 240 },
-    placeholder: true,
-  },
-  {
-    name: "Comfamiliar Risaralda",
-    sector: "Caja de compensación",
-    logo: { src: "/images/allies/comfamiliar.webp", width: 202, height: 45 },
-    placeholder: true,
-  },
+  // mencionados en el Direccionamiento Estratégico 2026; faltan los logos
+  { name: "Empresa de Energía de Pereira", sector: "Energía", contactOnly: true },
+  { name: "Liceo Taller San Miguel", sector: "Educación", contactOnly: true },
 ];
